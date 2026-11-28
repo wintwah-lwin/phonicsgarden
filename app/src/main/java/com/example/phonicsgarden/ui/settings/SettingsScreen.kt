@@ -7,14 +7,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -90,40 +94,90 @@ fun SettingsContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Settings 🔒", style = MaterialTheme.typography.headlineMedium)
-            OutlinedButton(onClick = onLock) {
+            Text("Settings 🔒", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            OutlinedButton(onClick = onLock, shape = RoundedCornerShape(20.dp)) {
                 Icon(Icons.Default.Lock, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
                 Text("Lock Gate")
             }
         }
 
-        Text("Letters and sounds", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            phaseDescriptions.keys.forEach { phase ->
-                FilterChip(
-                    selected = settings.phase == phase,
-                    onClick = { onPhaseSelected(phase) },
-                    label = { Text("Phase $phase") }
-                )
-            }
-        }
-        Text(phaseDescriptions[settings.phase] ?: "", style = MaterialTheme.typography.bodyMedium)
+        PhonicsPhaseCard(settings.phase, onPhaseSelected)
 
         SettingSwitch("Sound", settings.soundEnabled, onSoundChanged)
-        SettingSwitch(
-            label = "Reduce motion",
-            checked = settings.reducedMotion,
-            onChange = onReducedMotionChanged,
-            description = "Bubbles stay still instead of floating."
+
+        AccessibilitySectionCard(
+            reducedMotion = settings.reducedMotion,
+            onReducedMotionChanged = onReducedMotionChanged
         )
 
         DailyLimitCard(settings.dailyLimitMinutes, playedTodayMinutes, onDailyLimitSelected)
 
         WordPackCard(downloadedWords, syncStatus, onCheckForWords)
 
-        OutlinedButton(onClick = onOpenPrivacy, modifier = Modifier.fillMaxWidth()) {
-            Text("What we store")
+        OutlinedButton(
+            onClick = onOpenPrivacy,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Privacy & What We Store 🛡️", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun PhonicsPhaseCard(currentPhase: Int, onPhaseSelected: (Int) -> Unit) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Letters and Sounds", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                phaseDescriptions.keys.forEach { phase ->
+                    FilterChip(
+                        selected = currentPhase == phase,
+                        onClick = { onPhaseSelected(phase) },
+                        label = { Text("Phase $phase") }
+                    )
+                }
+            }
+            Text(phaseDescriptions[currentPhase] ?: "", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+/** Accessibility settings section for motion, motor, and screen-reader customization. */
+@Composable
+private fun AccessibilitySectionCard(
+    reducedMotion: Boolean,
+    onReducedMotionChanged: (Boolean) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text("Accessibility ♿", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+
+            SettingSwitch(
+                label = "Reduce motion",
+                checked = reducedMotion,
+                onChange = onReducedMotionChanged,
+                description = "Bubbles hold still in a grid instead of floating."
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            Text(
+                "• Motor & Screen Readers: Drag-and-drop games can also be played by simple tapping.\n" +
+                    "• TalkBack: Games automatically switch to stationary grids when TalkBack is active.\n" +
+                    "• Touch Targets: All buttons meet or exceed the 48dp accessibility standard.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -134,9 +188,13 @@ fun SettingsContent(
  */
 @Composable
 private fun DailyLimitCard(limitMinutes: Int, playedTodayMinutes: Int, onSelected: (Int) -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Daily play time", style = MaterialTheme.typography.titleMedium)
+            Text("Daily Play Time", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 "When this much has been played today, the games rest until tomorrow. " +
                     "A round is never stopped halfway.",
@@ -154,7 +212,7 @@ private fun DailyLimitCard(limitMinutes: Int, playedTodayMinutes: Int, onSelecte
                     )
                 }
             }
-            Text("Played today: $playedTodayMinutes min", style = MaterialTheme.typography.bodyMedium)
+            Text("Played today: $playedTodayMinutes min", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -162,12 +220,20 @@ private fun DailyLimitCard(limitMinutes: Int, playedTodayMinutes: Int, onSelecte
 /** Lets a grown-up download new words. Only a public word list is fetched; nothing is uploaded. */
 @Composable
 private fun WordPackCard(downloadedWords: Int, status: SyncStatus, onCheck: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Word pack", style = MaterialTheme.typography.titleMedium)
-            Text("$downloadedWords extra words downloaded")
-            Text(syncStatusMessage(status), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onCheck, enabled = status != SyncStatus.Checking) {
+            Text("Word Pack", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("$downloadedWords extra words downloaded", style = MaterialTheme.typography.bodyMedium)
+            Text(syncStatusMessage(status), style = MaterialTheme.typography.bodySmall)
+            Button(
+                onClick = onCheck,
+                enabled = status != SyncStatus.Checking,
+                shape = RoundedCornerShape(20.dp)
+            ) {
                 Text("Check for new words")
             }
         }
@@ -195,8 +261,8 @@ private fun SettingSwitch(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
-            if (description != null) Text(description, style = MaterialTheme.typography.bodySmall)
+            Text(label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            if (description != null) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Switch(checked = checked, onCheckedChange = onChange)
     }
