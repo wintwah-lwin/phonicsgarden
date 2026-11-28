@@ -5,15 +5,23 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Fixed, high-contrast, friendly palette (dynamic colour is off so the look is consistent).
+// Cheerful, child-friendly, high-contrast garden palette.
 private val GardenColors = lightColorScheme(
     primary = Color(0xFF2E7D32),
     onPrimary = Color.White,
-    secondary = Color(0xFFF9A825),
-    onSecondary = Color(0xFF1B1B1B),
-    tertiary = Color(0xFF8E24AA),
-    background = Color(0xFFF1F8E9),
-    surface = Color.White
+    primaryContainer = Color(0xFFE8F5E9),
+    onPrimaryContainer = Color(0xFF1B5E20),
+    secondary = Color(0xFFFFA000),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFF8E1),
+    onSecondaryContainer = Color(0xFFF57F17),
+    tertiary = Color(0xFFAB47BC),
+    onTertiary = Color.White,
+    tertiaryContainer = Color(0xFFF3E5F5),
+    background = Color(0xFFF4F8F1),
+    surface = Color.White,
+    surfaceVariant = Color(0xFFEFEBE9),
+    outline = Color(0xFF81C784)
 )
 
 @Composable

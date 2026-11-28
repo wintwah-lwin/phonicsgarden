@@ -19,14 +19,15 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -67,9 +68,14 @@ private val BubbleDiameter = 104.dp
 /** One full journey from the bottom of the field to the top. Slow and gentle for small children. */
 private const val FLOAT_PERIOD_MS = 16_000
 
-// Friendly colours that all keep white letters easy to read.
+// Cheerful, high-contrast bubble gradient colors.
 private val BubbleColors = listOf(
-    Color(0xFF00897B), Color(0xFF1E88E5), Color(0xFF8E24AA), Color(0xFFEF6C00)
+    Color(0xFF00BCD4), // Sky Cyan
+    Color(0xFFEC407A), // Sweet Pink
+    Color(0xFFFFB300), // Sunshine Yellow
+    Color(0xFFAB47BC), // Soft Purple
+    Color(0xFF7CB342), // Lime Green
+    Color(0xFFFF7043)  // Coral Orange
 )
 
 @Composable
@@ -113,14 +119,19 @@ fun BubblePopContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("🫧 Bubble Pop", style = MaterialTheme.typography.headlineMedium)
+        Text("🫧 Bubble Pop 🫧", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
         if (state.total > 0) {
             LinearProgressIndicator(
                 progress = { state.questionNumber.toFloat() / state.total },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.primaryContainer
             )
-            Text("${state.questionNumber} of ${state.total}")
+            Text("${state.questionNumber} of ${state.total}", style = MaterialTheme.typography.labelLarge)
         }
 
         OutlinedButton(onClick = onReplaySound) {
@@ -133,7 +144,9 @@ fun BubblePopContent(
                 Feedback.TRY_AGAIN -> "Try again! 💛"
                 null -> "Pop the letter you hear!"
             },
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.primary
         )
 
         state.challenge?.let { challenge ->
@@ -159,16 +172,27 @@ private fun StaticBubbleGrid(challenge: Challenge, onAnswer: (String) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier.fillMaxWidth()
     ) {
-        items(challenge.options) { letter ->
+        itemsIndexed(challenge.options) { index, letter ->
+            val color = BubbleColors[index % BubbleColors.size]
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = { onAnswer(letter) },
-                    shape = CircleShape,
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .size(140.dp)
+                        .size(130.dp)
+                        .clip(CircleShape)
+                        .background(Brush.radialGradient(listOf(color.copy(alpha = 0.85f), color)))
+                        .border(4.dp, Color.White.copy(alpha = 0.8f), CircleShape)
+                        .clickable(role = Role.Button, onClickLabel = "Letter $letter") { onAnswer(letter) }
                         .semantics { contentDescription = "Letter $letter" }
                 ) {
-                    Text(letter, fontSize = 56.sp)
+                    Text(letter, fontSize = 56.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Box(
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(start = 22.dp, top = 14.dp)
+                            .size(18.dp)
+                            .background(Color.White.copy(alpha = 0.5f), CircleShape)
+                    )
                 }
             }
         }
@@ -266,8 +290,8 @@ private fun FloatingBubble(
                 rotationZ = shake.value
             }
             .clip(CircleShape)
-            .background(Brush.radialGradient(listOf(color.copy(alpha = 0.75f), color)))
-            .border(3.dp, Color.White.copy(alpha = 0.7f), CircleShape)
+            .background(Brush.radialGradient(listOf(color.copy(alpha = 0.85f), color)))
+            .border(3.dp, Color.White.copy(alpha = 0.8f), CircleShape)
             .clickable(enabled = !popped, role = Role.Button, onClickLabel = "Pop letter $letter") {
                 if (isCorrect) popped = true else wobbles++
                 onTap()
@@ -281,7 +305,7 @@ private fun FloatingBubble(
                 .align(Alignment.TopStart)
                 .padding(start = 22.dp, top = 14.dp)
                 .size(18.dp)
-                .background(Color.White.copy(alpha = 0.45f), CircleShape)
+                .background(Color.White.copy(alpha = 0.5f), CircleShape)
         )
     }
 }
