@@ -13,6 +13,7 @@ Built for CP3406 / CP5307 Assessment 3 using Kotlin, Jetpack Compose and Materia
 - **Sound effects:** a bubble pop, monster chomp, flower bloom and round-complete fanfare (SoundPool). Wrong answers get a soft, quiet boop, never a buzzer, and the parent's Sound setting mutes both voice and effects
 - **Daily play time (parent-set):** off, 10, 15, 20 or 30 minutes. Play time is counted only while a game is on screen, never in the background. At the limit the games rest until tomorrow with a calm message. There is no timer in front of the child, and a round is never cut off halfway.
 - **What we store screen:** shows live counts of what is kept on the device, what leaves it, and what is never done, with a confirmed "Delete all progress" button (one database transaction)
+- **Recorded phoneme audio:** 26 high-quality pure phoneme audio recordings (`res/raw/a.mp3` .. `z.mp3`) pre-loaded with `SoundPool` for crystal-clear, low-latency pronunciation without schwa sounds
 - **Progress screen**: per-sound mastery and overall accuracy (protected by Parent Gate)
 - **Settings**: phonics phase, sound on/off, reduce motion (saved with DataStore, protected by Parent Gate)
 - **Parent Gate**: adult verification math challenge to protect adult settings and statistics; it re-locks as soon as the adult leaves those screens
@@ -21,7 +22,7 @@ Built for CP3406 / CP5307 Assessment 3 using Kotlin, Jetpack Compose and Materia
 - **Progress screen:** a "last 7 days" chart and a "practise next" list, from a per-day SQL query (no streaks or targets)
 
 ## Planned
-- Recorded phoneme audio
+- Custom user-uploaded word packs
 
 ## Architecture
 ```
