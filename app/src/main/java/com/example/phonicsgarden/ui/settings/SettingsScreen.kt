@@ -57,6 +57,7 @@ fun SettingsScreen(
         onPhaseSelected = viewModel::setPhase,
         onSoundChanged = viewModel::setSoundEnabled,
         onReducedMotionChanged = viewModel::setReducedMotion,
+        onDarkModeChanged = viewModel::setDarkModeEnabled,
         onLock = onLock,
         downloadedWords = downloadedWords,
         syncStatus = syncStatus,
@@ -74,6 +75,7 @@ fun SettingsContent(
     onPhaseSelected: (Int) -> Unit,
     onSoundChanged: (Boolean) -> Unit,
     onReducedMotionChanged: (Boolean) -> Unit,
+    onDarkModeChanged: (Boolean) -> Unit = {},
     onLock: () -> Unit,
     downloadedWords: Int = 0,
     syncStatus: SyncStatus = SyncStatus.Idle,
@@ -104,7 +106,12 @@ fun SettingsContent(
 
         PhonicsPhaseCard(settings.phase, onPhaseSelected)
 
-        SettingSwitch("Sound", settings.soundEnabled, onSoundChanged)
+        AppearanceCard(
+            soundEnabled = settings.soundEnabled,
+            onSoundChanged = onSoundChanged,
+            darkModeEnabled = settings.darkModeEnabled,
+            onDarkModeChanged = onDarkModeChanged
+        )
 
         AccessibilitySectionCard(
             reducedMotion = settings.reducedMotion,
@@ -144,6 +151,33 @@ private fun PhonicsPhaseCard(currentPhase: Int, onPhaseSelected: (Int) -> Unit) 
                 }
             }
             Text(phaseDescriptions[currentPhase] ?: "", style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun AppearanceCard(
+    soundEnabled: Boolean,
+    onSoundChanged: (Boolean) -> Unit,
+    darkModeEnabled: Boolean,
+    onDarkModeChanged: (Boolean) -> Unit
+) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Sound & Theme 🎨", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+
+            SettingSwitch("Sound effects & voice", soundEnabled, onSoundChanged)
+
+            SettingSwitch(
+                label = "Dark mode 🌙",
+                checked = darkModeEnabled,
+                onChange = onDarkModeChanged,
+                description = "Switch between light and dark garden theme."
+            )
         }
     }
 }

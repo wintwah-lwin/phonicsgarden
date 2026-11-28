@@ -116,6 +116,10 @@ class FakeSettingsRepository(
     override suspend fun setDailyLimitMinutes(minutes: Int) {
         state.update { it.copy(dailyLimitMinutes = minutes) }
     }
+
+    override suspend fun setDarkModeEnabled(enabled: Boolean) {
+        state.update { it.copy(darkModeEnabled = enabled) }
+    }
 }
 
 class FakePlayTimeRepository : PlayTimeRepository {

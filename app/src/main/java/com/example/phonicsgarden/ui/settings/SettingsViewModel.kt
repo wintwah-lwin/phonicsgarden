@@ -52,6 +52,7 @@ class SettingsViewModel @Inject constructor(
     fun setSoundEnabled(enabled: Boolean) = viewModelScope.launch { repository.setSoundEnabled(enabled) }
     fun setReducedMotion(enabled: Boolean) = viewModelScope.launch { repository.setReducedMotion(enabled) }
     fun setDailyLimitMinutes(minutes: Int) = viewModelScope.launch { repository.setDailyLimitMinutes(minutes) }
+    fun setDarkModeEnabled(enabled: Boolean) = viewModelScope.launch { repository.setDarkModeEnabled(enabled) }
 
     /** Downloads the latest word pack (only when the parent asks, plus once at app start). */
     fun checkForNewWords() {
