@@ -3,6 +3,7 @@ package com.example.phonicsgarden.ui.games.monster
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import com.example.phonicsgarden.R
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -105,7 +108,11 @@ fun FeedMonsterScreen(
                 .graphicsLayer { scaleX = monsterScale; scaleY = monsterScale }
                 .clearAndSetSemantics { contentDescription = "A hungry monster" }
         ) {
-            Text("👾", fontSize = 120.sp)
+            Image(
+                painter = painterResource(id = R.drawable.monster),
+                contentDescription = "A hungry monster",
+                modifier = Modifier.fillMaxSize()
+            )
         }
 
         Text(
