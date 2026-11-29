@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +49,7 @@ fun LandingScreen(
     onFeedMonster: () -> Unit,
     onTracing: () -> Unit,
     onStoryGarden: () -> Unit = {},
+    onSoundItOut: () -> Unit = {},
     viewModel: LandingViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsStateWithLifecycle()
@@ -58,7 +60,8 @@ fun LandingScreen(
         onBubblePop = onBubblePop,
         onFeedMonster = onFeedMonster,
         onTracing = onTracing,
-        onStoryGarden = onStoryGarden
+        onStoryGarden = onStoryGarden,
+        onSoundItOut = onSoundItOut
     )
 }
 
@@ -70,7 +73,8 @@ fun LandingContent(
     onFeedMonster: () -> Unit,
     onTracing: () -> Unit,
     onStoryGarden: () -> Unit = {},
-    playTimeUp: Boolean = false
+    playTimeUp: Boolean = false,
+    onSoundItOut: () -> Unit = {}
 ) {
     val playing = !playTimeUp
     Column(
@@ -136,6 +140,22 @@ fun LandingContent(
                 modifier = Modifier.weight(1f),
                 fitCover = true
             )
+        }
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            GameTile(
+                cover = R.drawable.cover_sound_it_out,
+                title = "Sound It Out",
+                subtitle = "Blend the sounds, find the picture",
+                accent = Color(0xFFFF8A65),
+                enabled = playing,
+                onClick = onSoundItOut,
+                modifier = Modifier.weight(1f),
+                fitCover = true
+            )
+            Spacer(Modifier.weight(1f)) // room for the next game
         }
     }
 }

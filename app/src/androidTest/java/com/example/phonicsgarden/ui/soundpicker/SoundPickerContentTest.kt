@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.soundpicker
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -39,7 +40,8 @@ class SoundPickerContentTest {
     private fun show(
         selected: Set<String> = phaseOne.map { it.letter }.toSet(),
         modes: List<SoundSelection.Mode> = listOf(SoundSelection.Mode.LETTERS),
-        endless: Boolean = false
+        endless: Boolean = false,
+        showModes: Boolean = true
     ) {
         composeRule.setContent {
             PhonicsGardenTheme {
@@ -57,7 +59,8 @@ class SoundPickerContentTest {
                     onSelectAll = {},
                     onClear = {},
                     onStart = { started = true },
-                    onBack = { wentBack = true }
+                    onBack = { wentBack = true },
+                    showModes = showModes
                 )
             }
         }
@@ -130,5 +133,12 @@ class SoundPickerContentTest {
         composeRule.onNodeWithText("Endless ♾️").performClick()
 
         assertEquals(true, endlessChosen)
+    }
+
+    @Test
+    fun modeChips_canBeHiddenForGamesThatOnlyUseLetters() {
+        show(modes = SoundSelection.Mode.entries.toList(), showModes = false)
+
+        composeRule.onAllNodesWithText("Digraphs").assertCountEquals(0)
     }
 }

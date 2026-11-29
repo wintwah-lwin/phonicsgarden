@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 // Type-safe Navigation Compose routes (Navigation 2.8+).
 @Serializable object Landing
 /** Which minigame the sound picker should start. */
-@Serializable enum class GameKind { BUBBLE_POP, FEED_MONSTER, TRACING }
+@Serializable enum class GameKind { BUBBLE_POP, FEED_MONSTER, TRACING, SOUND_IT_OUT }
 
 /** Pick which sounds to practise before a game starts. */
 @Serializable data class SoundPicker(val game: GameKind)
@@ -18,6 +18,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class BubblePop(val letters: String = "", val endless: Boolean = false)
 @Serializable data class FeedMonster(val letters: String = "", val endless: Boolean = false)
 @Serializable data class Tracing(val letters: String = "", val endless: Boolean = false)
+@Serializable data class SoundItOut(val letters: String = "", val endless: Boolean = false)
 @Serializable object StoryGarden
 @Serializable data class RoundComplete(val correct: Int, val total: Int)
 @Serializable object Stats

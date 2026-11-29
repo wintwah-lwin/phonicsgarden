@@ -44,6 +44,8 @@ fun SoundPickerScreen(
     gameTitle: String,
     onStart: (letters: String, endless: Boolean) -> Unit,
     onBack: () -> Unit,
+    /** Hides the Digraphs / Long vowels chips for games that only use plain letters. */
+    lettersOnly: Boolean = false,
     viewModel: SoundPickerViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -58,7 +60,8 @@ fun SoundPickerScreen(
         onSelectAll = viewModel::selectAll,
         onClear = viewModel::clearAll,
         onStart = { onStart(state.startArgument, state.endless) },
-        onBack = onBack
+        onBack = onBack,
+        showModes = !lettersOnly
     )
 }
 
@@ -76,7 +79,8 @@ fun SoundPickerContent(
     onSelectAll: () -> Unit,
     onClear: () -> Unit,
     onStart: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    showModes: Boolean = true
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -98,7 +102,7 @@ fun SoundPickerContent(
                 style = MaterialTheme.typography.bodyLarge
             )
             // Separate modes: plain letters, digraphs (sh, ch ...) and long vowels (ā, ē ...).
-            if (state.modes.size > 1) {
+            if (showModes && state.modes.size > 1) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
