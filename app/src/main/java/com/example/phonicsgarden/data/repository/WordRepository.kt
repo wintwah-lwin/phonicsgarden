@@ -1,6 +1,7 @@
 package com.example.phonicsgarden.data.repository
 
 import com.example.phonicsgarden.data.local.SeedData
+import com.example.phonicsgarden.data.local.WordPictures
 import com.example.phonicsgarden.data.local.dao.GraphemeDao
 import com.example.phonicsgarden.data.local.dao.WordDao
 import com.example.phonicsgarden.data.local.entity.Grapheme
@@ -64,6 +65,11 @@ class WordRepositoryImpl @Inject constructor(
         if (missing.isNotEmpty()) graphemeDao.insertAll(missing)
         // Words are inserted with IGNORE on conflict, so this is cheap and adds new bundled words.
         wordDao.insertAll(SeedData.words)
+        // Older installs stored "chair" under "c" and "ice" under short "i": file them under the right sound.
+        val phaseBySound = SeedData.graphemes.associate { it.letter to it.phase }
+        WordPictures.leadingSoundOverrides.forEach { (text, sound) ->
+            wordDao.updateLeadingSound(text, sound, phaseBySound[sound] ?: 1)
+        }
     }
 
     override suspend fun syncWordPack(): WordPackSyncResult = try {
@@ -77,10 +83,11 @@ class WordRepositoryImpl @Inject constructor(
         )
         val rowIds = wordDao.insertAll(
             validation.accepted.map {
+                val sound = WordPictures.leadingSound(it.text)
                 Word(
                     text = it.text,
-                    firstLetter = it.firstLetter,
-                    phase = it.phase,
+                    firstLetter = sound,
+                    phase = taughtLetters[sound] ?: it.phase,
                     emoji = it.emoji,
                     source = Word.SOURCE_PACK
                 )

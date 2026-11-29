@@ -87,7 +87,7 @@ class GamesUseChosenSoundsTest {
         val chosenSpoken = setOf("sss", "mmm", "buh")
         val prompt = vm.state.value.challenge!!.prompt
         assertTrue(chosenSpoken.any { prompt.endsWith(it) })
-        assertTrue(vm.state.value.total in 1..3) // one question per chosen sound at most
+        assertEquals(FeedMonsterViewModel.ROUND_LENGTH, vm.state.value.total)
     }
 
     @Test
@@ -99,5 +99,90 @@ class GamesUseChosenSoundsTest {
 
         assertTrue(vm.state.value.letter in setOf("o", "c"))
         assertEquals(TracingViewModel.ROUND_LENGTH, vm.state.value.total)
+    }
+
+    private fun endlessHandle(letters: String) = SavedStateHandle(
+        mapOf(SoundSelection.ARG_LETTERS to letters, SoundSelection.ARG_ENDLESS to true)
+    )
+
+    @Test
+    fun bubblePop_inDigraphMode_onlyAsksAboutDigraphs() = runTest {
+        val digraphs = setOf("sh", "ch", "th", "wh", "ng", "oi", "oo", "ou")
+        val vm = BubblePopViewModel(
+            words, progress, settings, ChallengeGenerator(), FakeTtsSpeaker(), FakeSoundEffects(),
+            handle("sh,ch")
+        )
+        advanceUntilIdle()
+
+        repeat(BubblePopViewModel.ROUND_LENGTH) {
+            val challenge = vm.state.value.challenge!!
+            assertTrue(challenge.correctAnswer in digraphs)
+            assertTrue(challenge.options.all { it in digraphs })
+            vm.onAnswer(challenge.correctAnswer)
+            advanceUntilIdle()
+        }
+        assertTrue(vm.state.value.finished)
+    }
+
+    @Test
+    fun bubblePop_inLongVowelMode_onlyAsksAboutLongVowels() = runTest {
+        val longVowels = setOf("ā", "ē", "ī", "ō", "ū")
+        val vm = BubblePopViewModel(
+            words, progress, settings, ChallengeGenerator(), FakeTtsSpeaker(), FakeSoundEffects(),
+            handle("ā,ē")
+        )
+        advanceUntilIdle()
+
+        val challenge = vm.state.value.challenge!!
+        assertTrue(challenge.correctAnswer in longVowels)
+        assertTrue(challenge.options.all { it in longVowels })
+    }
+
+    @Test
+    fun bubblePop_endless_neverFinishes_andHasNoScore() = runTest {
+        val vm = BubblePopViewModel(
+            words, progress, settings, ChallengeGenerator(), FakeTtsSpeaker(), FakeSoundEffects(),
+            endlessHandle("a,e")
+        )
+        advanceUntilIdle()
+        assertTrue(vm.state.value.endless)
+
+        repeat(BubblePopViewModel.ROUND_LENGTH * 3) {
+            val challenge = vm.state.value.challenge!!
+            vm.onAnswer(challenge.correctAnswer)
+            advanceUntilIdle()
+        }
+
+        assertTrue(!vm.state.value.finished)
+        assertEquals(0, vm.state.value.total)
+        assertTrue(vm.state.value.challenge != null)
+    }
+
+    @Test
+    fun feedMonster_endless_neverFinishes() = runTest {
+        val vm = FeedMonsterViewModel(
+            words, progress, settings, WordChallengeGenerator(), FakeTtsSpeaker(), FakeSoundEffects(),
+            endlessHandle("s,m,b")
+        )
+        advanceUntilIdle()
+        assertTrue(vm.state.value.endless)
+
+        repeat(FeedMonsterViewModel.ROUND_LENGTH * 2) {
+            val challenge = vm.state.value.challenge!!
+            vm.onFed(challenge.correctWords.first())
+            advanceUntilIdle()
+        }
+
+        assertTrue(!vm.state.value.finished)
+    }
+
+    @Test
+    fun tracing_endless_neverFinishes() = runTest {
+        val vm = TracingViewModel(
+            words, progress, settings, FakeTtsSpeaker(), FakeSoundEffects(), endlessHandle("o,c")
+        )
+        advanceUntilIdle()
+        assertTrue(vm.state.value.endless)
+        assertTrue(!vm.state.value.finished)
     }
 }

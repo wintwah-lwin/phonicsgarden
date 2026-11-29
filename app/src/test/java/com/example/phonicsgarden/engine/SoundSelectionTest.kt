@@ -64,4 +64,51 @@ class SoundSelectionTest {
         assertEquals(listOf(1, 2, 3), SoundSelection.fillRound(listOf(1, 2, 3, 4), 3))
         assertEquals(emptyList<Int>(), SoundSelection.fillRound(emptyList<Int>(), 5))
     }
+
+    @Test
+    fun modeOf_separatesLettersDigraphsAndLongVowels() {
+        assertEquals(SoundSelection.Mode.LETTERS, SoundSelection.modeOf(g("s")))
+        assertEquals(SoundSelection.Mode.DIGRAPHS, SoundSelection.modeOf(g("sh")))
+        assertEquals(SoundSelection.Mode.DIGRAPHS, SoundSelection.modeOf(g("oi")))
+        assertEquals(SoundSelection.Mode.LONG_VOWELS, SoundSelection.modeOf(g("ā")))
+    }
+
+    @Test
+    fun groupOf_namesTheNewGroups() {
+        assertEquals(SoundSelection.Group.CONSONANT_DIGRAPHS, SoundSelection.groupOf(g("ch")))
+        assertEquals(SoundSelection.Group.CONSONANT_DIGRAPHS, SoundSelection.groupOf(g("ng")))
+        assertEquals(SoundSelection.Group.VOWEL_DIGRAPHS, SoundSelection.groupOf(g("oo")))
+        assertEquals(SoundSelection.Group.LONG_VOWELS, SoundSelection.groupOf(g("ū")))
+    }
+
+    @Test
+    fun everyModeHasSounds_andEverySoundBelongsToExactlyOneMode() {
+        SoundSelection.Mode.entries.forEach { mode ->
+            assertTrue(mode.name, all.any { SoundSelection.modeOf(it) == mode })
+        }
+        assertEquals(all.size, SoundSelection.Mode.entries.sumOf { m -> all.count { SoundSelection.modeOf(it) == m } })
+    }
+
+    @Test
+    fun modePool_withNoChoice_isThePlainLetters() {
+        val pool = SoundSelection.modePool(all, emptySet())
+        assertEquals(26, pool.size)
+        assertTrue(pool.all { SoundSelection.modeOf(it) == SoundSelection.Mode.LETTERS })
+    }
+
+    @Test
+    fun modePool_followsTheModeOfTheChosenSounds() {
+        val digraphs = SoundSelection.modePool(all, setOf("sh", "ch"))
+        assertTrue(digraphs.all { SoundSelection.modeOf(it) == SoundSelection.Mode.DIGRAPHS })
+        assertEquals(8, digraphs.size)
+
+        val longVowels = SoundSelection.modePool(all, setOf("ē"))
+        assertEquals(setOf("ā", "ē", "ī", "ō", "ū"), longVowels.map { it.letter }.toSet())
+    }
+
+    @Test
+    fun encodeAndDecode_keepMacronLetters() {
+        val encoded = SoundSelection.encode(listOf("ā", "sh", "ē"))
+        assertEquals(setOf("ā", "sh", "ē"), SoundSelection.decode(encoded))
+    }
 }

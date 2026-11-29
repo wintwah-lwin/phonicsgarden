@@ -39,7 +39,9 @@ data class TracingState(
     val locked: Boolean = false,
     val finished: Boolean = false,
     val noContent: Boolean = false,
-    val reducedMotion: Boolean = false
+    val reducedMotion: Boolean = false,
+    /** Endless play: no end to the round. [total] stays 0 and the game goes on until the child leaves. */
+    val endless: Boolean = false
 )
 
 @HiltViewModel
@@ -52,14 +54,17 @@ class TracingViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
-    /** Sounds picked on the sound picker screen; empty means all unlocked sounds. */
+    /** Sounds picked on the sound picker screen; empty means all the plain letters. */
     private val chosen = SoundSelection.decode(savedStateHandle.get<String>(SoundSelection.ARG_LETTERS))
+    private val endless = savedStateHandle.get<Boolean>(SoundSelection.ARG_ENDLESS) == true
 
     private val _state = MutableStateFlow(TracingState())
     val state: StateFlow<TracingState> = _state.asStateFlow()
 
+    private var wanted: List<Grapheme> = emptyList()
     private var targets: List<Grapheme> = emptyList()
     private var index = 0
+    private var lettersShown = 0
     private var soundEnabled = true
     private var firstTry = true
 
@@ -71,15 +76,13 @@ class TracingViewModel @Inject constructor(
         wordRepository.seedIfEmpty()
         val settings = settingsRepository.settings.first()
         soundEnabled = settings.soundEnabled
-        _state.update { it.copy(reducedMotion = settings.reducedMotion) }
+        _state.update { it.copy(reducedMotion = settings.reducedMotion, endless = endless) }
 
-        val boxes = progressRepository.masteryBoxes()
-        val traceable = wordRepository.allGraphemes()
+        // One mode at a time: plain letters, digraphs or long vowels.
+        val sameMode = SoundSelection.modePool(wordRepository.allGraphemes(), chosen)
             .filter { LetterShapes.hasShape(it.letter) }
-        val ordered = SoundSelection.narrow(traceable, chosen)
-            .shuffled()
-            .sortedBy { boxes[it.id] ?: 0 }
-        targets = if (chosen.isEmpty()) ordered.take(ROUND_LENGTH) else SoundSelection.fillRound(ordered, ROUND_LENGTH)
+        wanted = SoundSelection.narrow(sameMode, chosen)
+        targets = buildTargets()
 
         if (targets.isEmpty()) {
             _state.update { it.copy(noContent = true) }
@@ -88,17 +91,25 @@ class TracingViewModel @Inject constructor(
         }
     }
 
+    /** Sounds the child knows least come first (stable sort keeps the shuffle within a box). */
+    private suspend fun buildTargets(): List<Grapheme> {
+        val boxes = progressRepository.masteryBoxes()
+        val ordered = wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }
+        return SoundSelection.fillRound(ordered, ROUND_LENGTH)
+    }
+
     private fun showLetter() {
         val target = targets[index]
         firstTry = true
+        lettersShown++
         _state.update {
             it.copy(
                 letter = target.letter,
                 spokenSound = target.spokenSound,
                 guides = LetterShapes.strokes(target.letter).orEmpty(),
                 completedStrokes = emptyList(),
-                questionNumber = index + 1,
-                total = targets.size,
+                questionNumber = lettersShown,
+                total = if (endless) 0 else targets.size,
                 feedback = null,
                 locked = false
             )
@@ -164,11 +175,18 @@ class TracingViewModel @Inject constructor(
 
     private fun advance() {
         index++
-        if (index >= targets.size) {
-            playEffect(SoundEffect.FANFARE)
-            _state.update { it.copy(finished = true) }
-        } else {
-            showLetter()
+        when {
+            index < targets.size -> showLetter()
+            endless -> viewModelScope.launch {
+                // Endless play: a fresh round of letters, never ending.
+                targets = buildTargets()
+                index = 0
+                showLetter()
+            }
+            else -> {
+                playEffect(SoundEffect.FANFARE)
+                _state.update { it.copy(finished = true) }
+            }
         }
     }
 
@@ -184,7 +202,7 @@ class TracingViewModel @Inject constructor(
 
     companion object {
         const val GAME_NAME = "tracing"
-        const val ROUND_LENGTH = 4 // tracing takes longer, so shorter rounds
+        const val ROUND_LENGTH = 10
         private const val TOLERANCE = 0.15f // forgiving for small hands
         private const val FEEDBACK_DELAY_MS = 1500L
     }

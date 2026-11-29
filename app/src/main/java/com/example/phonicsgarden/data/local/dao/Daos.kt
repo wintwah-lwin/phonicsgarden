@@ -34,6 +34,10 @@ interface WordDao {
     @Query("SELECT * FROM words")
     suspend fun getAll(): List<Word>
 
+    /** Corrects the starting sound of a word that is already stored (e.g. "chair" is "ch", not "c"). */
+    @Query("UPDATE words SET firstLetter = :sound, phase = :phase WHERE text = :text")
+    suspend fun updateLeadingSound(text: String, sound: String, phase: Int)
+
     @Query("SELECT COUNT(*) FROM words WHERE source = :source")
     fun observeCountBySource(source: String): Flow<Int>
 

@@ -88,6 +88,26 @@ class LetterShapesTest {
     }
 
     @Test
+    fun `a digraph is its two letters side by side`() {
+        val sh = LetterShapes.strokes("sh")!!
+        assertEquals(LetterShapes.strokes("s")!!.size + LetterShapes.strokes("h")!!.size, sh.size)
+        val firstLetterX = sh.first().maxOf { it.x }
+        val secondLetterX = sh.last().minOf { it.x }
+        assertTrue("s should sit left of h", firstLetterX < secondLetterX)
+    }
+
+    @Test
+    fun `a long vowel is the letter plus a bar above it`() {
+        val a = LetterShapes.strokes("a")!!
+        val longA = LetterShapes.strokes("ā")!!
+        assertEquals(a.size + 1, longA.size)
+        val bar = longA.last()
+        assertTrue(bar.all { it.y < 0.2f })
+        // The long i has no dot: the bar takes its place.
+        assertEquals(2, LetterShapes.strokes("ī")!!.size)
+    }
+
+    @Test
     fun `unknown letters return no shape`() {
         assertFalse(LetterShapes.hasShape("?"))
         assertTrue(LetterShapes.waypoints("?").isEmpty())

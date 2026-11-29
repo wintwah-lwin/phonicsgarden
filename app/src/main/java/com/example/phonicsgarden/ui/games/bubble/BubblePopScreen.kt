@@ -123,7 +123,13 @@ fun BubblePopContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        GameTopBar(current = state.questionNumber, total = state.total, onExit = onExit)
+        GameTopBar(
+            current = state.questionNumber,
+            total = state.total,
+            onExit = onExit,
+            endless = state.endless,
+            stars = state.correctCount
+        )
 
         Text("🫧 Bubble Pop 🫧", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
@@ -146,6 +152,7 @@ fun BubblePopContent(
             if (floating) {
                 FloatingBubbleField(
                     challenge = challenge,
+                    questionNumber = state.questionNumber,
                     onAnswer = onAnswer,
                     modifier = Modifier.weight(1f).fillMaxWidth()
                 )
@@ -196,22 +203,26 @@ private fun StaticBubbleGrid(challenge: Challenge, onAnswer: (String) -> Unit) {
 @Composable
 private fun FloatingBubbleField(
     challenge: Challenge,
+    questionNumber: Int,
     onAnswer: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    key(challenge.graphemeId) {
-        FloatingBubbles(challenge, onAnswer, modifier)
+    // Keyed by the question number (not the sound), so the same sound twice in a row still
+    // gets a brand new field of bubbles.
+    key(questionNumber) {
+        FloatingBubbles(challenge, questionNumber, onAnswer, modifier)
     }
 }
 
 @Composable
 private fun FloatingBubbles(
     challenge: Challenge,
+    questionNumber: Int,
     onAnswer: (String) -> Unit,
     modifier: Modifier
 ) {
-    val specs = remember(challenge.graphemeId) {
-        BubbleField.layout(challenge.options.size, Random(challenge.graphemeId))
+    val specs = remember(questionNumber) {
+        BubbleField.layout(challenge.options.size, Random(challenge.graphemeId * 31 + questionNumber))
     }
     val transition = rememberInfiniteTransition(label = "bubbleFloat")
     val progress by transition.animateFloat(

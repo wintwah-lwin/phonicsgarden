@@ -33,15 +33,27 @@ class SoundPickerContentTest {
     private var started = false
     private var wentBack = false
 
-    private fun show(selected: Set<String> = phaseOne.map { it.letter }.toSet()) {
+    private var modeChosen: SoundSelection.Mode? = null
+    private var endlessChosen: Boolean? = null
+
+    private fun show(
+        selected: Set<String> = phaseOne.map { it.letter }.toSet(),
+        modes: List<SoundSelection.Mode> = listOf(SoundSelection.Mode.LETTERS),
+        endless: Boolean = false
+    ) {
         composeRule.setContent {
             PhonicsGardenTheme {
                 SoundPickerContent(
                     gameTitle = "Bubble Pop",
-                    state = SoundPickerState(groups = groups, selected = selected, loaded = true),
+                    state = SoundPickerState(
+                        groups = groups, selected = selected, loaded = true,
+                        modes = modes, endless = endless
+                    ),
                     onToggleSound = { toggled += it.letter },
                     onToggleGroup = { groupToggled = it },
                     onSelectPreset = {},
+                    onSelectMode = { modeChosen = it },
+                    onSetEndless = { endlessChosen = it },
                     onSelectAll = {},
                     onClear = {},
                     onStart = { started = true },
@@ -97,5 +109,26 @@ class SoundPickerContentTest {
 
         assertTrue(started)
         assertTrue(wentBack)
+    }
+
+    @Test
+    fun modeChips_appearWhenThereIsMoreThanOneMode_andReportTheTap() {
+        show(modes = SoundSelection.Mode.entries.toList())
+
+        composeRule.onNodeWithText("Letters").assertIsDisplayed()
+        composeRule.onNodeWithText("Long vowels").assertIsDisplayed()
+        composeRule.onNodeWithText("Digraphs").performClick()
+
+        assertEquals(SoundSelection.Mode.DIGRAPHS, modeChosen)
+    }
+
+    @Test
+    fun endlessChip_switchesBetweenARoundAndEndlessPlay() {
+        show()
+
+        composeRule.onNodeWithText("Round of 10").assertIsDisplayed()
+        composeRule.onNodeWithText("Endless ♾️").performClick()
+
+        assertEquals(true, endlessChosen)
     }
 }

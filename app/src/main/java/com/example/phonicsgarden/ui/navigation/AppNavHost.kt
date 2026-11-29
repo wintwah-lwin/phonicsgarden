@@ -30,7 +30,10 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.phonicsgarden.ui.playtime.PlayLimitViewModel
 import com.example.phonicsgarden.ui.playtime.PlayTimeViewModel
+import kotlinx.coroutines.delay
 import com.example.phonicsgarden.ui.privacy.PrivacyScreen
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -69,6 +72,31 @@ fun AppNavHost() {
         destination?.hasRoute<Tracing>() == true ||
         destination?.hasRoute<StoryGarden>() == true
     val gameShowing by rememberUpdatedState(isGameScreen)
+
+    // Endless play has no natural end, so it must respect the grown-up's daily limit: the time
+    // played is saved every 30 seconds, and when the limit is reached the game ends kindly.
+    val limitViewModel: PlayLimitViewModel = hiltViewModel()
+    val limitReached by limitViewModel.limitReached.collectAsStateWithLifecycle()
+    val inEndlessGame = backStackEntry?.let { entry ->
+        when {
+            entry.destination.hasRoute<BubblePop>() -> entry.toRoute<BubblePop>().endless
+            entry.destination.hasRoute<FeedMonster>() -> entry.toRoute<FeedMonster>().endless
+            entry.destination.hasRoute<Tracing>() -> entry.toRoute<Tracing>().endless
+            else -> false
+        }
+    } ?: false
+    LaunchedEffect(inEndlessGame) {
+        while (inEndlessGame) {
+            delay(PlayTimeViewModel.CHECKPOINT_MS)
+            playTimeViewModel.checkpoint()
+        }
+    }
+    LaunchedEffect(inEndlessGame, limitReached) {
+        if (inEndlessGame && limitReached) {
+            // Score 0 of 0 means "no score to show": the screen just says it is time to rest.
+            navController.navigate(RoundComplete(0, 0)) { popUpTo<Landing> { inclusive = false } }
+        }
+    }
     LaunchedEffect(isGameScreen) { playTimeViewModel.onGameVisible(isGameScreen) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { playTimeViewModel.onGameVisible(false) }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { playTimeViewModel.onGameVisible(gameShowing) }
@@ -161,11 +189,11 @@ fun AppNavHost() {
                         GameKind.TRACING -> "✏️ Tracing Garden"
                     },
                     onBack = { navController.popBackStack() },
-                    onStart = { letters ->
+                    onStart = { letters, endless ->
                         val target: Any = when (game) {
-                            GameKind.BUBBLE_POP -> BubblePop(letters)
-                            GameKind.FEED_MONSTER -> FeedMonster(letters)
-                            GameKind.TRACING -> Tracing(letters)
+                            GameKind.BUBBLE_POP -> BubblePop(letters, endless)
+                            GameKind.FEED_MONSTER -> FeedMonster(letters, endless)
+                            GameKind.TRACING -> Tracing(letters, endless)
                         }
                         // The picker is replaced by the game, so Back from a game returns to the garden.
                         navController.navigate(target) { popUpTo<SoundPicker> { inclusive = true } }

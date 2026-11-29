@@ -32,7 +32,7 @@ object LetterShapes {
     private fun bowl() = pts(0.31f, 0.45f, 0.42f, 0.38f, 0.56f, 0.38f, 0.68f, 0.46f, 0.72f, 0.58f, 0.66f, 0.70f, 0.52f, 0.75f, 0.34f, 0.72f)
     private fun arch() = pts(0.30f, 0.52f, 0.40f, 0.41f, 0.54f, 0.37f, 0.67f, 0.43f, 0.70f, 0.55f, 0.70f, 0.75f)
 
-    private val shapes: Map<String, List<List<TracePoint>>> = mapOf(
+    private val baseShapes: Map<String, List<List<TracePoint>>> = mapOf(
         "o" to listOf(roundBody()),
         "c" to listOf(arc(0.5, 0.55, 0.22, 0.20, -45.0, -315.0, 7)),
         "a" to listOf(roundBody(), pts(0.72f, 0.35f, 0.72f, 0.55f, 0.72f, 0.75f)),
@@ -100,6 +100,27 @@ object LetterShapes {
             pts(0.70f, 0.35f, 0.58f, 0.62f, 0.46f, 0.88f, 0.36f, 0.95f)
         ),
         "z" to listOf(pts(0.30f, 0.38f, 0.50f, 0.38f, 0.70f, 0.38f, 0.50f, 0.56f, 0.30f, 0.75f, 0.50f, 0.75f, 0.70f, 0.75f))
+    )
+
+    /** A digraph is written as its two letters side by side, each squeezed into half the width. */
+    private fun pair(first: String, second: String): List<List<TracePoint>> {
+        fun squeeze(letter: String, offset: Float) =
+            baseShapes.getValue(letter).map { stroke -> stroke.map { TracePoint(offset + it.x * 0.5f, it.y) } }
+        return squeeze(first, 0.10f) + squeeze(second, 0.45f)
+    }
+
+    /** A long vowel is the letter with a short bar (a macron) written above it. */
+    private fun withMacron(letter: String): List<List<TracePoint>> {
+        // The dot on "i" is left out, because the bar takes its place.
+        val body = if (letter == "i") listOf(baseShapes.getValue("i").first()) else baseShapes.getValue(letter)
+        return body + listOf(pts(0.34f, 0.14f, 0.50f, 0.14f, 0.66f, 0.14f))
+    }
+
+    private val shapes: Map<String, List<List<TracePoint>>> = baseShapes + mapOf(
+        "sh" to pair("s", "h"), "ch" to pair("c", "h"), "th" to pair("t", "h"), "wh" to pair("w", "h"),
+        "ng" to pair("n", "g"), "oi" to pair("o", "i"), "oo" to pair("o", "o"), "ou" to pair("o", "u"),
+        "ā" to withMacron("a"), "ē" to withMacron("e"), "ī" to withMacron("i"),
+        "ō" to withMacron("o"), "ū" to withMacron("u")
     )
 
     fun hasShape(letter: String): Boolean = letter in shapes

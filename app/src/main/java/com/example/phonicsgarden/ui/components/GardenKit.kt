@@ -203,14 +203,26 @@ fun SegmentedProgress(current: Int, total: Int, modifier: Modifier = Modifier) {
  * and a "2 of 6" counter.
  */
 @Composable
-fun GameTopBar(current: Int, total: Int, onExit: () -> Unit, modifier: Modifier = Modifier) {
+fun GameTopBar(
+    current: Int,
+    total: Int,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier,
+    endless: Boolean = false,
+    stars: Int = 0
+) {
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         RoundIconButton(label = "✕", description = "Leave the game", onClick = onExit)
-        if (total > 0) {
+        if (endless) {
+            // Endless play has no end, so there is no progress bar: just a happy star count.
+            Spacer(Modifier.weight(1f))
+            StatPill(emoji = "♾️", text = "Endless")
+            StatPill(emoji = "⭐", text = "$stars")
+        } else if (total > 0) {
             SegmentedProgress(current = current, total = total, modifier = Modifier.weight(1f))
             Surface(shape = RoundedCornerShape(12.dp), color = SegmentActive) {
                 Text(

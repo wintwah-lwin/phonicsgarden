@@ -23,7 +23,7 @@ class SeedDataTest {
             val grapheme = SeedData.graphemes.firstOrNull { it.letter == word.firstLetter }
             assertNotNull("No grapheme for ${word.text}", grapheme)
             assertEquals(grapheme!!.phase, word.phase)
-            assertTrue(word.text.startsWith(word.firstLetter))
+            assertEquals(WordPictures.leadingSound(word.text), word.firstLetter)
         }
     }
 
@@ -34,7 +34,27 @@ class SeedDataTest {
 
     @Test
     fun `all 26 letters are available from the start`() {
-        assertEquals(('a'..'z').map { it.toString() }, SeedData.graphemes.map { it.letter }.sorted())
+        val letters = SeedData.graphemes.filter { it.letter.length == 1 && it.letter[0] in 'a'..'z' }
+        assertEquals(('a'..'z').map { it.toString() }, letters.map { it.letter }.sorted())
+    }
+
+    @Test
+    fun `digraphs and long vowels are included as their own sounds`() {
+        val letters = SeedData.graphemes.map { it.letter }
+        listOf("sh", "ch", "th", "wh", "ng", "oi", "oo", "ou", "ā", "ē", "ī", "ō", "ū").forEach {
+            assertTrue("Missing $it", it in letters)
+        }
+        assertEquals(letters.size, letters.toSet().size)
+    }
+
+    @Test
+    fun `words that start with a digraph or long vowel are filed under that sound`() {
+        fun first(text: String) = SeedData.words.first { it.text == text }.firstLetter
+        assertEquals("ch", first("chair"))
+        assertEquals("sh", first("ship"))
+        assertEquals("ā", first("angel"))
+        assertEquals("ī", first("ice"))
+        assertEquals("c", first("cat"))
     }
 
     @Test

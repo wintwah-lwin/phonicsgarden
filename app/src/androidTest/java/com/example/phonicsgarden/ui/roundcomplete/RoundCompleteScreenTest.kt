@@ -2,6 +2,8 @@ package com.example.phonicsgarden.ui.roundcomplete
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -73,5 +75,18 @@ class RoundCompleteScreenTest {
 
         composeRule.onNodeWithText("Back to the garden").performClick()
         assertTrue(done)
+    }
+
+    @Test
+    fun withNoScore_showsNoScoreText() {
+        composeRule.setContent {
+            PhonicsGardenTheme {
+                RoundCompleteContent(correct = 0, total = 0, limitReached = true, onDone = {})
+            }
+        }
+
+        composeRule.onNodeWithText("That's all the playing for today. Your garden will be here tomorrow!")
+            .assertIsDisplayed()
+        composeRule.onAllNodesWithText("You got", substring = true).assertCountEquals(0)
     }
 }

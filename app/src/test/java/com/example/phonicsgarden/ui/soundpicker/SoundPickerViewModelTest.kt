@@ -136,4 +136,78 @@ class SoundPickerViewModelTest {
         assertTrue(vm.state.value.canStart)
         assertEquals(26, vm.state.value.selected.size)
     }
+
+    @Test
+    fun offersThreeModes_andStartsInLetters() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(SoundSelection.Mode.LETTERS, vm.state.value.mode)
+        assertEquals(SoundSelection.Mode.entries.toList(), vm.state.value.modes)
+    }
+
+    @Test
+    fun selectMode_showsThatModesSounds_withAllTicked() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.selectMode(SoundSelection.Mode.DIGRAPHS)
+
+        val shown = vm.state.value.groups.flatMap { it.sounds }.map { it.letter }.toSet()
+        assertEquals(setOf("sh", "ch", "th", "wh", "ng", "oi", "oo", "ou"), shown)
+        assertEquals(shown, vm.state.value.selected)
+        assertEquals(
+            setOf(SoundSelection.Group.CONSONANT_DIGRAPHS, SoundSelection.Group.VOWEL_DIGRAPHS),
+            vm.state.value.groups.map { it.group }.toSet()
+        )
+    }
+
+    @Test
+    fun longVowelMode_listsTheFiveMacronVowels() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.selectMode(SoundSelection.Mode.LONG_VOWELS)
+
+        assertEquals(
+            setOf("ā", "ē", "ī", "ō", "ū"),
+            vm.state.value.groups.flatMap { it.sounds }.map { it.letter }.toSet()
+        )
+    }
+
+    @Test
+    fun startArgument_outsideLetters_isAlwaysExplicit() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.selectMode(SoundSelection.Mode.DIGRAPHS)
+
+        assertTrue(vm.state.value.startArgument.isNotEmpty())
+        assertTrue("sh" in vm.state.value.startArgument.split(","))
+    }
+
+    @Test
+    fun switchingBackToLetters_restoresTheEverythingTickedDefault() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.selectMode(SoundSelection.Mode.LONG_VOWELS)
+        vm.selectMode(SoundSelection.Mode.LETTERS)
+
+        assertEquals(26, vm.state.value.selected.size)
+        assertEquals("", vm.state.value.startArgument)
+    }
+
+    @Test
+    fun endless_isOffByDefault_andCanBeToggled() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.endless)
+
+        vm.setEndless(true)
+        assertTrue(vm.state.value.endless)
+
+        vm.selectMode(SoundSelection.Mode.DIGRAPHS) // changing mode keeps the choice
+        assertTrue(vm.state.value.endless)
+    }
 }

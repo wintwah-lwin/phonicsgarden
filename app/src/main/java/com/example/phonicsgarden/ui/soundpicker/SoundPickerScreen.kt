@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -37,11 +38,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.phonicsgarden.engine.SoundSelection
 
-/** Connects the picker to its ViewModel. [onStart] receives the argument to pass to the game. */
+/** Connects the picker to its ViewModel. [onStart] receives the sounds and whether play is endless. */
 @Composable
 fun SoundPickerScreen(
     gameTitle: String,
-    onStart: (letters: String) -> Unit,
+    onStart: (letters: String, endless: Boolean) -> Unit,
     onBack: () -> Unit,
     viewModel: SoundPickerViewModel = hiltViewModel()
 ) {
@@ -52,9 +53,11 @@ fun SoundPickerScreen(
         onToggleSound = viewModel::toggle,
         onToggleGroup = viewModel::toggleGroup,
         onSelectPreset = viewModel::selectPreset,
+        onSelectMode = viewModel::selectMode,
+        onSetEndless = viewModel::setEndless,
         onSelectAll = viewModel::selectAll,
         onClear = viewModel::clearAll,
-        onStart = { onStart(state.startArgument) },
+        onStart = { onStart(state.startArgument, state.endless) },
         onBack = onBack
     )
 }
@@ -68,6 +71,8 @@ fun SoundPickerContent(
     onToggleSound: (com.example.phonicsgarden.data.local.entity.Grapheme) -> Unit,
     onToggleGroup: (SoundSelection.Group) -> Unit,
     onSelectPreset: (SoundPreset) -> Unit,
+    onSelectMode: (SoundSelection.Mode) -> Unit,
+    onSetEndless: (Boolean) -> Unit,
     onSelectAll: () -> Unit,
     onClear: () -> Unit,
     onStart: () -> Unit,
@@ -92,6 +97,21 @@ fun SoundPickerContent(
                 "Choose the sounds to practise. Tap a sound to hear it, tap again to leave it out.",
                 style = MaterialTheme.typography.bodyLarge
             )
+            // Separate modes: plain letters, digraphs (sh, ch ...) and long vowels (ā, ē ...).
+            if (state.modes.size > 1) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    state.modes.forEach { mode ->
+                        FilterChip(
+                            selected = state.mode == mode,
+                            onClick = { onSelectMode(mode) },
+                            label = { Text(mode.title, fontSize = 16.sp) }
+                        )
+                    }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onSelectAll) { Text("Select all") }
                 TextButton(onClick = onClear) { Text("Clear") }
@@ -150,6 +170,26 @@ fun SoundPickerContent(
                 }
             }
             Spacer(Modifier.height(8.dp))
+        }
+
+        // How the game runs: a normal round, or endless play until the child chooses to stop.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilterChip(
+                selected = !state.endless,
+                onClick = { onSetEndless(false) },
+                label = { Text("Round of 10", fontSize = 16.sp) }
+            )
+            FilterChip(
+                selected = state.endless,
+                onClick = { onSetEndless(true) },
+                label = { Text("Endless ♾️", fontSize = 16.sp) }
+            )
         }
 
         Column(

@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.landing
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
@@ -92,7 +94,7 @@ fun LandingContent(
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             GameTile(
-                emoji = "🫧",
+                cover = R.drawable.cover_bubble_pop,
                 title = "Bubble Pop",
                 subtitle = "Hear a sound and pop the letter",
                 accent = Color(0xFF4FC3F7),
@@ -101,14 +103,14 @@ fun LandingContent(
                 modifier = Modifier.weight(1f)
             )
             GameTile(
-                emoji = "👾",
+                cover = R.drawable.monster, // cover: res/drawable/monster.png
                 title = "Feed the Monster",
                 subtitle = "Feed me words that start with a sound",
                 accent = Color(0xFFB388FF),
                 enabled = playing,
                 onClick = onFeedMonster,
                 modifier = Modifier.weight(1f),
-                showMonster = true
+                fitCover = true
             )
         }
         Row(
@@ -116,7 +118,7 @@ fun LandingContent(
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             GameTile(
-                emoji = "✏️",
+                cover = R.drawable.cover_tracing,
                 title = "Tracing Garden",
                 subtitle = "Trace a letter and watch it bloom",
                 accent = Color(0xFFFFC83D),
@@ -125,13 +127,14 @@ fun LandingContent(
                 modifier = Modifier.weight(1f)
             )
             GameTile(
-                emoji = "📖",
+                cover = R.drawable.cover_story_garden,
                 title = "Story Garden",
                 subtitle = "Read stories & tap words for audio",
                 accent = Color(0xFF66D17A),
                 enabled = playing,
                 onClick = onStoryGarden,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                fitCover = true
             )
         }
     }
@@ -238,14 +241,14 @@ private fun GardenProgressCard(garden: GardenState) {
 /** A big square picture button: a coloured picture area on top, the game name underneath. */
 @Composable
 private fun GameTile(
-    emoji: String,
+    @DrawableRes cover: Int,
     title: String,
     subtitle: String,
     accent: Color,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showMonster: Boolean = false
+    fitCover: Boolean = false
 ) {
     ChunkyCard(
         onClick = onClick,
@@ -258,23 +261,21 @@ private fun GameTile(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(1.25f)
+                .aspectRatio(1f)
                 .clip(RoundedCornerShape(20.dp))
                 .background(accent.copy(alpha = 0.22f))
         ) {
-            if (showMonster) {
-                // Decorative: the tile's title already says what it is.
-                Image(
-                    painter = painterResource(id = R.drawable.monster),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(8.dp)
-                        .clearAndSetSemantics { }
-                )
-            } else {
-                Text(emoji, fontSize = 52.sp)
-            }
+            // Decorative: the tile's title already says what it is.
+            Image(
+                painter = painterResource(id = cover),
+                contentDescription = null,
+                // Square covers fill the tile; the monster and the book are shown whole.
+                contentScale = if (fitCover) ContentScale.Fit else ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(if (fitCover) 8.dp else 0.dp)
+                    .clearAndSetSemantics { }
+            )
         }
         Text(
             title,

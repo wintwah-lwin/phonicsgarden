@@ -33,4 +33,20 @@ class PlayTimeViewModel internal constructor(
             if (elapsed > 0L) viewModelScope.launch { repository.addPlayTime(elapsed) }
         }
     }
+
+    /**
+     * Saves the time played so far and keeps counting. Endless games call this regularly, so the
+     * daily limit can be noticed while the child is still playing.
+     */
+    fun checkpoint() {
+        if (!stopwatch.isRunning) return
+        val elapsed = stopwatch.stop()
+        stopwatch.start()
+        if (elapsed > 0L) viewModelScope.launch { repository.addPlayTime(elapsed) }
+    }
+
+    companion object {
+        /** How often endless play saves its time. */
+        const val CHECKPOINT_MS = 30_000L
+    }
 }

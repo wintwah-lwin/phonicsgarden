@@ -11,12 +11,13 @@ import kotlinx.serialization.Serializable
 @Serializable data class SoundPicker(val game: GameKind)
 
 /**
- * The games take the chosen sounds as a comma-separated string (e.g. "a,e,s").
- * The default (empty) means "all unlocked sounds".
+ * The games take the chosen sounds as a comma-separated string (e.g. "a,e,s"); the default
+ * (empty) means "all the plain letters". [endless] turns off the end of the round, so the
+ * game keeps going until the child leaves.
  */
-@Serializable data class BubblePop(val letters: String = "")
-@Serializable data class FeedMonster(val letters: String = "")
-@Serializable data class Tracing(val letters: String = "")
+@Serializable data class BubblePop(val letters: String = "", val endless: Boolean = false)
+@Serializable data class FeedMonster(val letters: String = "", val endless: Boolean = false)
+@Serializable data class Tracing(val letters: String = "", val endless: Boolean = false)
 @Serializable object StoryGarden
 @Serializable data class RoundComplete(val correct: Int, val total: Int)
 @Serializable object Stats

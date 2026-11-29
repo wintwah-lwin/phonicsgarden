@@ -81,7 +81,13 @@ fun TracingScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        GameTopBar(current = state.questionNumber, total = state.total, onExit = onExit)
+        GameTopBar(
+            current = state.questionNumber,
+            total = state.total,
+            onExit = onExit,
+            endless = state.endless,
+            stars = state.correctCount
+        )
 
         Text("✏️ Tracing Garden", style = MaterialTheme.typography.headlineMedium)
 

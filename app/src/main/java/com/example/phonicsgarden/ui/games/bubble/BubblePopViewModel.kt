@@ -33,7 +33,9 @@ data class BubblePopState(
     val locked: Boolean = false,
     val finished: Boolean = false,
     /** True when the parent chose "Reduce motion": bubbles hold still instead of floating. */
-    val reducedMotion: Boolean = false
+    val reducedMotion: Boolean = false,
+    /** Endless play: no end to the round. [total] stays 0 and the game goes on until the child leaves. */
+    val endless: Boolean = false
 )
 
 @HiltViewModel
@@ -47,17 +49,20 @@ class BubblePopViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
-    /** Sounds picked on the sound picker screen; empty means all unlocked sounds. */
+    /** Sounds picked on the sound picker screen; empty means all the plain letters. */
     private val chosen = SoundSelection.decode(savedStateHandle.get<String>(SoundSelection.ARG_LETTERS))
+    private val endless = savedStateHandle.get<Boolean>(SoundSelection.ARG_ENDLESS) == true
 
     private val _state = MutableStateFlow(BubblePopState())
     val state: StateFlow<BubblePopState> = _state.asStateFlow()
 
+    private var wanted: List<Grapheme> = emptyList()
     private var pool: List<Grapheme> = emptyList()
     private var targets: List<Grapheme> = emptyList()
     private var index = 0
     private var soundEnabled = true
     private var answeredFirstTry = true
+    private var questionsShown = 0
 
     init {
         viewModelScope.launch { startRound() }
@@ -67,28 +72,34 @@ class BubblePopViewModel @Inject constructor(
         wordRepository.seedIfEmpty() // safe if already seeded
         val settings = settingsRepository.settings.first()
         soundEnabled = settings.soundEnabled
-        _state.update { it.copy(reducedMotion = settings.reducedMotion) }
-        val unlocked = wordRepository.allGraphemes()
-        val wanted = SoundSelection.narrow(unlocked, chosen)
+        _state.update { it.copy(reducedMotion = settings.reducedMotion, endless = endless) }
+        // One mode at a time: plain letters, digraphs or long vowels.
+        val sameMode = SoundSelection.modePool(wordRepository.allGraphemes(), chosen)
+        wanted = SoundSelection.narrow(sameMode, chosen)
         // Wrong answers come from the chosen sounds too, so practice stays focused.
-        pool = SoundSelection.optionPool(wanted, unlocked)
+        pool = SoundSelection.optionPool(wanted, sameMode)
 
-        // Sounds the child knows least come first (stable sort keeps the shuffle within a box).
-        val boxes = progressRepository.masteryBoxes()
-        val ordered = wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }
-        targets = if (chosen.isEmpty()) ordered.take(ROUND_LENGTH) else SoundSelection.fillRound(ordered, ROUND_LENGTH)
+        targets = buildTargets()
         if (targets.isEmpty()) return
         showChallenge()
+    }
+
+    /** Sounds the child knows least come first (stable sort keeps the shuffle within a box). */
+    private suspend fun buildTargets(): List<Grapheme> {
+        val boxes = progressRepository.masteryBoxes()
+        val ordered = wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }
+        return SoundSelection.fillRound(ordered, ROUND_LENGTH)
     }
 
     private fun showChallenge() {
         val challenge = generator.generate(targets[index], pool)
         answeredFirstTry = true
+        questionsShown++
         _state.update {
             it.copy(
                 challenge = challenge,
-                questionNumber = index + 1,
-                total = targets.size,
+                questionNumber = questionsShown,
+                total = if (endless) 0 else targets.size,
                 feedback = null,
                 locked = false
             )
@@ -120,11 +131,21 @@ class BubblePopViewModel @Inject constructor(
                 }
                 delay(FEEDBACK_DELAY_MS)
                 index++
-                if (index >= targets.size) {
-                    playEffect(SoundEffect.FANFARE)
-                    _state.update { it.copy(finished = true) }
-                } else {
-                    showChallenge()
+                when {
+                    index < targets.size -> showChallenge()
+                    endless -> {
+                        // Endless play: start a fresh round of sounds, without repeating the last one first.
+                        val last = targets.last()
+                        targets = buildTargets().let { next ->
+                            if (next.size > 1 && next.first().id == last.id) next.drop(1) + next.first() else next
+                        }
+                        index = 0
+                        showChallenge()
+                    }
+                    else -> {
+                        playEffect(SoundEffect.FANFARE)
+                        _state.update { it.copy(finished = true) }
+                    }
                 }
             } else {
                 answeredFirstTry = false
@@ -145,7 +166,7 @@ class BubblePopViewModel @Inject constructor(
 
     companion object {
         const val GAME_NAME = "bubble_pop"
-        const val ROUND_LENGTH = 6
+        const val ROUND_LENGTH = 10
         private const val FEEDBACK_DELAY_MS = 900L
     }
 }

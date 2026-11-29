@@ -43,18 +43,34 @@ object SeedData {
         Grapheme(23, "w", "wuh", 4),
         Grapheme(24, "x", "ks", 4),
         Grapheme(25, "y", "yuh", 4),
-        Grapheme(26, "z", "zzz", 4)
+        Grapheme(26, "z", "zzz", 4),
+        // Phase 5: digraphs (two letters, one sound): sh ch th wh ng oi oo ou
+        Grapheme(27, "sh", "shh", 5),
+        Grapheme(28, "ch", "chuh", 5),
+        Grapheme(29, "th", "thh", 5),
+        Grapheme(30, "wh", "whuh", 5),
+        Grapheme(31, "ng", "ng", 5),
+        Grapheme(32, "oi", "oy", 5),
+        Grapheme(33, "oo", "oo", 5),
+        Grapheme(34, "ou", "ow", 5),
+        // Phase 6: long vowels (shown with a macron): ā ē ī ō ū
+        Grapheme(35, "ā", "ay", 6),
+        Grapheme(36, "ē", "ee", 6),
+        Grapheme(37, "ī", "eye", 6),
+        Grapheme(38, "ō", "oh", 6),
+        Grapheme(39, "ū", "yoo", 6)
     )
 
     /**
      * Letters that have no picture word in Feed the Monster (no emoji for a word that starts
-     * with the "x" sound), so that game simply skips them. Bubble Pop and Tracing still teach them.
+     * with the "x" sound, and no picture word starts with "ng", "oo" or "ou"), so that game simply
+     * skips them. Bubble Pop and Tracing still teach them.
      */
-    val lettersWithoutPictureWords = setOf("x")
+    val lettersWithoutPictureWords = setOf("x", "ng", "oo", "ou")
 
     /** Every word with a picture, tagged with the phase of its first letter. */
     val words: List<Word> = WordPictures.emoji.map { (text, emoji) ->
-        val letter = text.first().toString()
+        val letter = WordPictures.leadingSound(text)
         Word(
             text = text,
             firstLetter = letter,

@@ -7,30 +7,71 @@ import com.example.phonicsgarden.data.local.entity.Grapheme
  * three minigames, so it is easy to unit test and the games stay consistent.
  *
  * The chosen sounds travel through navigation as one comma-separated string (e.g. "a,e,s").
- * An empty string means "no choice made": the game uses every sound the grown-up has unlocked.
+ * An empty string means "no choice made": the game uses every plain letter sound.
  */
 object SoundSelection {
 
-    /** Name of the navigation argument, read from the ViewModel's SavedStateHandle. */
+    /** Names of the navigation arguments, read from a ViewModel's SavedStateHandle. */
     const val ARG_LETTERS = "letters"
+    const val ARG_ENDLESS = "endless"
 
     /** How many answer choices Bubble Pop shows. */
     const val OPTION_COUNT = 4
 
+    /** The kinds of sound a child can practise. Each is its own mode in the sound picker. */
+    enum class Mode(val title: String) {
+        LETTERS("Letters"),
+        DIGRAPHS("Digraphs"),
+        LONG_VOWELS("Long vowels")
+    }
+
     enum class Group(val title: String) {
         VOWELS("Short vowels"),
-        CONSONANTS("Consonants")
+        CONSONANTS("Consonants"),
+        CONSONANT_DIGRAPHS("Consonant digraphs"),
+        VOWEL_DIGRAPHS("Vowel digraphs"),
+        LONG_VOWELS("Long vowels")
     }
 
     private val vowelLetters = setOf("a", "e", "i", "o", "u")
+    private val consonantDigraphs = setOf("sh", "ch", "th", "wh", "ng")
+    private val vowelDigraphs = setOf("oi", "oo", "ou")
 
-    fun groupOf(grapheme: Grapheme): Group =
-        if (grapheme.letter in vowelLetters) Group.VOWELS else Group.CONSONANTS
+    /** Long vowels are written with a macron, as in many phonics schemes: ā ē ī ō ū. */
+    val longVowels = setOf("ā", "ē", "ī", "ō", "ū")
+
+    fun modeOf(grapheme: Grapheme): Mode = when {
+        grapheme.letter in longVowels -> Mode.LONG_VOWELS
+        grapheme.letter.length > 1 -> Mode.DIGRAPHS
+        else -> Mode.LETTERS
+    }
+
+    fun groupOf(grapheme: Grapheme): Group = when (grapheme.letter) {
+        in longVowels -> Group.LONG_VOWELS
+        in consonantDigraphs -> Group.CONSONANT_DIGRAPHS
+        in vowelDigraphs -> Group.VOWEL_DIGRAPHS
+        in vowelLetters -> Group.VOWELS
+        else -> Group.CONSONANTS
+    }
 
     fun encode(letters: Collection<String>): String = letters.distinct().sorted().joinToString(",")
 
     fun decode(encoded: String?): Set<String> =
         encoded.orEmpty().split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
+    /**
+     * The sounds that belong together with the chosen ones: all the plain letters when nothing
+     * was chosen, otherwise every sound of the same mode as the first chosen sound. This keeps
+     * a digraph game made of digraphs only, and so on.
+     */
+    fun modePool(all: List<Grapheme>, chosen: Set<String>): List<Grapheme> {
+        val mode = if (chosen.isEmpty()) {
+            Mode.LETTERS
+        } else {
+            all.firstOrNull { it.letter in chosen }?.let(::modeOf) ?: Mode.LETTERS
+        }
+        return all.filter { modeOf(it) == mode }
+    }
 
     /** The sounds to practise: the chosen ones, or the whole pool if nothing valid was chosen. */
     fun narrow(pool: List<Grapheme>, chosen: Set<String>): List<Grapheme> =
@@ -39,7 +80,7 @@ object SoundSelection {
     /**
      * The sounds used to make wrong answers. Staying inside the chosen sounds keeps practice
      * focused (only vowels, for example); if too few were chosen to fill the options, the rest
-     * are topped up from the unlocked sounds so every question still has enough choices.
+     * are topped up from the same mode so every question still has enough choices.
      */
     fun optionPool(
         chosen: List<Grapheme>,

@@ -31,12 +31,19 @@ class PhonemeAudioSpeaker @Inject constructor(
     private val soundMap = HashMap<String, Int>()
     private val loadedSounds = ConcurrentHashMap.newKeySet<Int>()
 
+    private val soundFileNames: List<String> = ('a'..'z').map { it.toString() } +
+        listOf("sh", "ch", "th", "wh", "ng", "oi", "oo", "ou", "long_a", "long_e", "long_i", "long_o", "long_u")
+
     private val soundToLetterMap = mapOf(
         "sss" to "s", "ah" to "a", "tuh" to "t", "puh" to "p", "ih" to "i", "nnn" to "n",
         "mmm" to "m", "duh" to "d", "guh" to "g", "aw" to "o", "kuh" to "c",
         "eh" to "e", "uh" to "u", "rrr" to "r", "huh" to "h", "buh" to "b", "fff" to "f",
         "juh" to "j", "lll" to "l", "kwuh" to "q", "vvv" to "v", "wuh" to "w", "ks" to "x",
-        "yuh" to "y", "zzz" to "z"
+        "yuh" to "y", "zzz" to "z",
+        // Digraphs and long vowels: the spoken text maps to the file name in res/raw.
+        "shh" to "sh", "chuh" to "ch", "thh" to "th", "whuh" to "wh", "ng" to "ng",
+        "oy" to "oi", "oo" to "oo", "ow" to "ou",
+        "ay" to "long_a", "ee" to "long_e", "eye" to "long_i", "oh" to "long_o", "yoo" to "long_u"
     )
 
     init {
@@ -44,12 +51,12 @@ class PhonemeAudioSpeaker @Inject constructor(
             if (status == 0) loadedSounds.add(soundId)
         }
 
-        // Pre-load a.mp3 through z.mp3 from res/raw
-        for (ch in 'a'..'z') {
-            val letter = ch.toString()
-            val resId = context.resources.getIdentifier(letter, "raw", context.packageName)
+        // Pre-load every sound file from res/raw: a.mp3 .. z.mp3, the digraphs (sh.mp3, ch.mp3 ...)
+        // and the long vowels (long_a.mp3 ...).
+        for (name in soundFileNames) {
+            val resId = context.resources.getIdentifier(name, "raw", context.packageName)
             if (resId != 0) {
-                soundMap[letter] = soundPool.load(context, resId, 1)
+                soundMap[name] = soundPool.load(context, resId, 1)
             }
         }
     }

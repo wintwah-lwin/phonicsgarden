@@ -32,7 +32,9 @@ data class FeedMonsterState(
     val locked: Boolean = false,
     val finished: Boolean = false,
     val noContent: Boolean = false,
-    val reducedMotion: Boolean = false
+    val reducedMotion: Boolean = false,
+    /** Endless play: no end to the round. [total] stays 0 and the game goes on until the child leaves. */
+    val endless: Boolean = false
 )
 
 @HiltViewModel
@@ -46,14 +48,19 @@ class FeedMonsterViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
-    /** Sounds picked on the sound picker screen; empty means all unlocked sounds. */
+    /** Sounds picked on the sound picker screen; empty means all the plain letters. */
     private val chosen = SoundSelection.decode(savedStateHandle.get<String>(SoundSelection.ARG_LETTERS))
+    private val endless = savedStateHandle.get<Boolean>(SoundSelection.ARG_ENDLESS) == true
 
     private val _state = MutableStateFlow(FeedMonsterState())
     val state: StateFlow<FeedMonsterState> = _state.asStateFlow()
 
+    private var modeGraphemes: List<com.example.phonicsgarden.data.local.entity.Grapheme> = emptyList()
+    private var wanted: List<com.example.phonicsgarden.data.local.entity.Grapheme> = emptyList()
+    private var allWords: List<com.example.phonicsgarden.data.local.entity.Word> = emptyList()
     private var challenges: List<FeedChallenge> = emptyList()
     private var index = 0
+    private var questionsShown = 0
     private var soundEnabled = true
     private var answeredFirstTry = true
 
@@ -65,22 +72,14 @@ class FeedMonsterViewModel @Inject constructor(
         wordRepository.seedIfEmpty()
         val settings = settingsRepository.settings.first()
         soundEnabled = settings.soundEnabled
-        _state.update { it.copy(reducedMotion = settings.reducedMotion) }
+        _state.update { it.copy(reducedMotion = settings.reducedMotion, endless = endless) }
 
-        val graphemes = wordRepository.allGraphemes()
-        val words = wordRepository.allWords()
-        val boxes = progressRepository.masteryBoxes()
+        // One mode at a time: plain letters, digraphs or long vowels.
+        modeGraphemes = SoundSelection.modePool(wordRepository.allGraphemes(), chosen)
+        wanted = SoundSelection.narrow(modeGraphemes, chosen)
+        allWords = wordRepository.allWords()
 
-        // Least-known sounds first; one challenge per distinct sound (c and k share "kuh").
-        // With three or more sounds chosen, the wrong pictures also come from the chosen sounds.
-        val focusedWords = if (chosen.size >= 3) words.filter { it.firstLetter in chosen } else words
-        challenges = SoundSelection.narrow(graphemes, chosen).shuffled()
-            .sortedBy { boxes[it.id] ?: 0 }
-            .mapNotNull {
-                generator.generate(it, graphemes, focusedWords) ?: generator.generate(it, graphemes, words)
-            }
-            .distinctBy { it.prompt }
-            .take(ROUND_LENGTH)
+        challenges = buildChallenges()
 
         if (challenges.isEmpty()) {
             _state.update { it.copy(noContent = true) }
@@ -89,14 +88,39 @@ class FeedMonsterViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Least-known sounds first, one challenge per distinct sound (c and k share "kuh"). If there
+     * are fewer sounds than questions, sounds come round again with new words and pictures.
+     */
+    private suspend fun buildChallenges(): List<FeedChallenge> {
+        val boxes = progressRepository.masteryBoxes()
+        // With three or more sounds chosen, the wrong pictures also come from the chosen sounds.
+        val focusedWords = if (chosen.size >= 3) allWords.filter { it.firstLetter in chosen } else allWords
+
+        fun make(sound: com.example.phonicsgarden.data.local.entity.Grapheme): FeedChallenge? =
+            generator.generate(sound, modeGraphemes, focusedWords)
+                ?: generator.generate(sound, modeGraphemes, allWords)
+
+        val firsts = wanted.shuffled()
+            .sortedBy { boxes[it.id] ?: 0 }
+            .mapNotNull { sound -> make(sound)?.let { sound to it } }
+            .distinctBy { it.second.prompt }
+        if (firsts.isEmpty()) return emptyList()
+        return List(ROUND_LENGTH) { i ->
+            if (i < firsts.size) firsts[i].second
+            else make(firsts[i % firsts.size].first) ?: firsts[i % firsts.size].second
+        }
+    }
+
     private fun showChallenge() {
         val challenge = challenges[index]
         answeredFirstTry = true
+        questionsShown++
         _state.update {
             it.copy(
                 challenge = challenge,
-                questionNumber = index + 1,
-                total = challenges.size,
+                questionNumber = questionsShown,
+                total = if (endless) 0 else challenges.size,
                 feedback = null,
                 locked = false
             )
@@ -129,11 +153,19 @@ class FeedMonsterViewModel @Inject constructor(
                 speak(word) // the monster says the word it just ate
                 delay(FEEDBACK_DELAY_MS)
                 index++
-                if (index >= challenges.size) {
-                    playEffect(SoundEffect.FANFARE)
-                    _state.update { it.copy(finished = true) }
-                } else {
-                    showChallenge()
+                when {
+                    index < challenges.size -> showChallenge()
+                    endless -> {
+                        // Endless play: a fresh round of pictures, never ending.
+                        val fresh = buildChallenges()
+                        if (fresh.isNotEmpty()) challenges = fresh
+                        index = 0
+                        showChallenge()
+                    }
+                    else -> {
+                        playEffect(SoundEffect.FANFARE)
+                        _state.update { it.copy(finished = true) }
+                    }
                 }
             } else {
                 answeredFirstTry = false
@@ -154,7 +186,7 @@ class FeedMonsterViewModel @Inject constructor(
 
     companion object {
         const val GAME_NAME = "feed_monster"
-        const val ROUND_LENGTH = 6
+        const val ROUND_LENGTH = 10
         private const val FEEDBACK_DELAY_MS = 1200L
     }
 }

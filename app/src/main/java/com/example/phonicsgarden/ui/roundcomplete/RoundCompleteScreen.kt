@@ -91,7 +91,8 @@ fun RoundCompleteContent(correct: Int, total: Int, limitReached: Boolean, onDone
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                StarRow(filled = StarRating.stars(correct, total), starSize = 72.dp)
+                // total == 0 means there is no score to show (endless play reached the daily limit).
+                if (total > 0) StarRow(filled = StarRating.stars(correct, total), starSize = 72.dp)
 
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.size(120.dp)) {
                     if (limitReached) {
@@ -108,12 +109,14 @@ fun RoundCompleteContent(correct: Int, total: Int, limitReached: Boolean, onDone
                     }
                 }
 
-                Text(
-                    "You got $correct of $total on the first try.",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center
-                )
+                if (total > 0) {
+                    Text(
+                        "You got $correct of $total on the first try.",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center
+                    )
+                }
                 Text(
                     text = if (limitReached) {
                         "That's all the playing for today. Your garden will be here tomorrow!"
