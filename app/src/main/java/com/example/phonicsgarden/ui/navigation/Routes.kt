@@ -18,6 +18,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class BubblePop(val letters: String = "", val endless: Boolean = false)
 @Serializable data class FeedMonster(val letters: String = "", val endless: Boolean = false)
 @Serializable data class Tracing(val letters: String = "", val endless: Boolean = false)
+/** Pick the word levels, then the endless flashcards. [levels] is a comma-separated list of FlashcardLevel names. */
+@Serializable object FlashcardSetup
+@Serializable data class Flashcards(val levels: String = "")
 @Serializable data class SoundMatch(val letters: String = "", val endless: Boolean = false)
 @Serializable data class SoundItOut(val letters: String = "", val endless: Boolean = false)
 @Serializable object StoryGarden

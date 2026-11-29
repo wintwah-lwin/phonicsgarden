@@ -40,6 +40,8 @@ import androidx.compose.runtime.setValue
 import com.example.phonicsgarden.ui.parentgate.ParentGateDialog
 import com.example.phonicsgarden.ui.games.bubble.BubblePopScreen
 import com.example.phonicsgarden.ui.games.blend.BlendScreen
+import com.example.phonicsgarden.ui.games.flashcards.FlashcardSetupScreen
+import com.example.phonicsgarden.ui.games.flashcards.FlashcardsScreen
 import com.example.phonicsgarden.ui.games.monster.FeedMonsterScreen
 import com.example.phonicsgarden.ui.games.soundmatch.SoundMatchScreen
 import com.example.phonicsgarden.ui.games.tracing.TracingScreen
@@ -74,6 +76,7 @@ fun AppNavHost() {
         destination?.hasRoute<Tracing>() == true ||
         destination?.hasRoute<SoundItOut>() == true ||
         destination?.hasRoute<SoundMatch>() == true ||
+        destination?.hasRoute<Flashcards>() == true ||
         destination?.hasRoute<StoryGarden>() == true
     val gameShowing by rememberUpdatedState(isGameScreen)
 
@@ -88,6 +91,8 @@ fun AppNavHost() {
             entry.destination.hasRoute<Tracing>() -> entry.toRoute<Tracing>().endless
             entry.destination.hasRoute<SoundItOut>() -> entry.toRoute<SoundItOut>().endless
             entry.destination.hasRoute<SoundMatch>() -> entry.toRoute<SoundMatch>().endless
+            // The flashcards never end, so they follow the daily limit like Endless play.
+            entry.destination.hasRoute<Flashcards>() -> true
             else -> false
         }
     } ?: false
@@ -185,6 +190,7 @@ fun AppNavHost() {
                     onTracing = { navController.navigate(SoundPicker(GameKind.TRACING)) },
                     onSoundItOut = { navController.navigate(SoundPicker(GameKind.SOUND_IT_OUT)) },
                     onSoundMatch = { navController.navigate(SoundPicker(GameKind.SOUND_MATCH)) },
+                    onFlashcards = { navController.navigate(FlashcardSetup) },
                     onStoryGarden = { navController.navigate(StoryGarden) }
                 )
             }
@@ -246,6 +252,17 @@ fun AppNavHost() {
                         }
                     }
                 )
+            }
+            composable<FlashcardSetup> {
+                FlashcardSetupScreen(
+                    onBack = { navController.popBackStack() },
+                    onStart = { levels ->
+                        navController.navigate(Flashcards(levels)) { popUpTo<FlashcardSetup> { inclusive = true } }
+                    }
+                )
+            }
+            composable<Flashcards> {
+                FlashcardsScreen(onExit = { navController.popBackStack<Landing>(inclusive = false) })
             }
             composable<SoundMatch> {
                 SoundMatchScreen(

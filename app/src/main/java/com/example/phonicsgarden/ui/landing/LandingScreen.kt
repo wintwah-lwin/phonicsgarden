@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,7 @@ fun LandingScreen(
     onStoryGarden: () -> Unit = {},
     onSoundItOut: () -> Unit = {},
     onSoundMatch: () -> Unit = {},
+    onFlashcards: () -> Unit = {},
     viewModel: LandingViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsStateWithLifecycle()
@@ -62,7 +64,8 @@ fun LandingScreen(
         onTracing = onTracing,
         onStoryGarden = onStoryGarden,
         onSoundItOut = onSoundItOut,
-        onSoundMatch = onSoundMatch
+        onSoundMatch = onSoundMatch,
+        onFlashcards = onFlashcards
     )
 }
 
@@ -76,7 +79,8 @@ fun LandingContent(
     onStoryGarden: () -> Unit = {},
     playTimeUp: Boolean = false,
     onSoundItOut: () -> Unit = {},
-    onSoundMatch: () -> Unit = {}
+    onSoundMatch: () -> Unit = {},
+    onFlashcards: () -> Unit = {}
 ) {
     val playing = !playTimeUp
     Column(
@@ -167,6 +171,22 @@ fun LandingContent(
                 modifier = Modifier.weight(1f),
                 fitCover = true
             )
+        }
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            GameTile(
+                cover = R.drawable.cover_flashcards,
+                title = "Word Flashcards",
+                subtitle = "Tap the letters, hear the word",
+                accent = Color(0xFFFF8C42),
+                enabled = playing,
+                onClick = onFlashcards,
+                modifier = Modifier.weight(1f),
+                fitCover = true
+            )
+            Spacer(Modifier.weight(1f)) // room for the next game
         }
     }
 }
