@@ -23,6 +23,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class Flashcards(val levels: String = "")
 @Serializable data class SoundMatch(val letters: String = "", val endless: Boolean = false)
 @Serializable data class SoundItOut(val letters: String = "", val endless: Boolean = false)
+/** The Learn tab: soundboard, word flashcards and stories. */
+@Serializable object Learn
 @Serializable object StoryGarden
 @Serializable data class RoundComplete(val correct: Int, val total: Int)
 @Serializable object Stats

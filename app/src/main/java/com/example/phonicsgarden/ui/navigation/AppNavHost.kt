@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.sp
 import com.example.phonicsgarden.ui.components.SkyBackground
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -43,6 +44,7 @@ import com.example.phonicsgarden.ui.games.blend.BlendScreen
 import com.example.phonicsgarden.ui.games.flashcards.FlashcardSetupScreen
 import com.example.phonicsgarden.ui.games.flashcards.FlashcardsScreen
 import com.example.phonicsgarden.ui.games.monster.FeedMonsterScreen
+import com.example.phonicsgarden.ui.learn.LearnScreen
 import com.example.phonicsgarden.ui.games.soundmatch.SoundMatchScreen
 import com.example.phonicsgarden.ui.games.tracing.TracingScreen
 import com.example.phonicsgarden.ui.landing.LandingScreen
@@ -55,8 +57,10 @@ import com.example.phonicsgarden.ui.stories.StoryGardenScreen
 private data class TopLevelItem(
     val label: String,
     val route: Any,
-    val icon: ImageVector,
-    val selected: Boolean
+    val icon: ImageVector?,
+    val selected: Boolean,
+    /** Shown instead of [icon] when there is no suitable built-in icon. */
+    val emoji: String? = null
 )
 
 @Composable
@@ -77,6 +81,7 @@ fun AppNavHost() {
         destination?.hasRoute<SoundItOut>() == true ||
         destination?.hasRoute<SoundMatch>() == true ||
         destination?.hasRoute<Flashcards>() == true ||
+        destination?.hasRoute<Learn>() == true ||
         destination?.hasRoute<StoryGarden>() == true
     val gameShowing by rememberUpdatedState(isGameScreen)
 
@@ -114,6 +119,7 @@ fun AppNavHost() {
 
     val items = listOf(
         TopLevelItem("Garden", Landing, Icons.Default.Home, destination?.hasRoute<Landing>() == true),
+        TopLevelItem("Learn", Learn, null, destination?.hasRoute<Learn>() == true, emoji = "📚"),
         TopLevelItem("Progress", Stats, Icons.Default.Star, destination?.hasRoute<Stats>() == true),
         TopLevelItem("Settings", Settings, Icons.Default.Settings, destination?.hasRoute<Settings>() == true)
     )
@@ -170,7 +176,10 @@ fun AppNavHost() {
                                     navigateToRoute(item.route)
                                 }
                             },
-                            icon = { Icon(item.icon, contentDescription = null) },
+                            icon = {
+                                if (item.icon != null) Icon(item.icon, contentDescription = null)
+                                else Text(item.emoji.orEmpty(), fontSize = 22.sp)
+                            },
                             label = { Text(item.label) }
                         )
                     }
@@ -189,9 +198,7 @@ fun AppNavHost() {
                     onFeedMonster = { navController.navigate(SoundPicker(GameKind.FEED_MONSTER)) },
                     onTracing = { navController.navigate(SoundPicker(GameKind.TRACING)) },
                     onSoundItOut = { navController.navigate(SoundPicker(GameKind.SOUND_IT_OUT)) },
-                    onSoundMatch = { navController.navigate(SoundPicker(GameKind.SOUND_MATCH)) },
-                    onFlashcards = { navController.navigate(FlashcardSetup) },
-                    onStoryGarden = { navController.navigate(StoryGarden) }
+                    onSoundMatch = { navController.navigate(SoundPicker(GameKind.SOUND_MATCH)) }
                 )
             }
             composable<SoundPicker> { entry ->
@@ -253,6 +260,12 @@ fun AppNavHost() {
                     }
                 )
             }
+            composable<Learn> {
+                LearnScreen(
+                    onFlashcards = { navController.navigate(FlashcardSetup) },
+                    onStories = { navController.navigate(StoryGarden) }
+                )
+            }
             composable<FlashcardSetup> {
                 FlashcardSetupScreen(
                     onBack = { navController.popBackStack() },
@@ -262,7 +275,7 @@ fun AppNavHost() {
                 )
             }
             composable<Flashcards> {
-                FlashcardsScreen(onExit = { navController.popBackStack<Landing>(inclusive = false) })
+                FlashcardsScreen(onExit = { navController.popBackStack<Learn>(inclusive = false) })
             }
             composable<SoundMatch> {
                 SoundMatchScreen(

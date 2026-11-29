@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -48,10 +49,8 @@ fun LandingScreen(
     onBubblePop: () -> Unit,
     onFeedMonster: () -> Unit,
     onTracing: () -> Unit,
-    onStoryGarden: () -> Unit = {},
     onSoundItOut: () -> Unit = {},
     onSoundMatch: () -> Unit = {},
-    onFlashcards: () -> Unit = {},
     viewModel: LandingViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsStateWithLifecycle()
@@ -62,10 +61,8 @@ fun LandingScreen(
         onBubblePop = onBubblePop,
         onFeedMonster = onFeedMonster,
         onTracing = onTracing,
-        onStoryGarden = onStoryGarden,
         onSoundItOut = onSoundItOut,
-        onSoundMatch = onSoundMatch,
-        onFlashcards = onFlashcards
+        onSoundMatch = onSoundMatch
     )
 }
 
@@ -76,11 +73,9 @@ fun LandingContent(
     onBubblePop: () -> Unit,
     onFeedMonster: () -> Unit,
     onTracing: () -> Unit,
-    onStoryGarden: () -> Unit = {},
     playTimeUp: Boolean = false,
     onSoundItOut: () -> Unit = {},
-    onSoundMatch: () -> Unit = {},
-    onFlashcards: () -> Unit = {}
+    onSoundMatch: () -> Unit = {}
 ) {
     val playing = !playTimeUp
     Column(
@@ -99,10 +94,8 @@ fun LandingContent(
         Text("Pick a game", style = MaterialTheme.typography.titleLarge)
 
         // Two tiles per row on a phone, like a grid of big picture buttons.
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+        // Flashcards, stories and the soundboard live on the Learn tab: they are not games.
+        GameRow {
             GameTile(
                 cover = R.drawable.cover_bubble_pop,
                 title = "Bubble Pop",
@@ -123,10 +116,7 @@ fun LandingContent(
                 fitCover = true
             )
         }
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+        GameRow {
             GameTile(
                 cover = R.drawable.cover_tracing,
                 title = "Tracing Garden",
@@ -137,21 +127,6 @@ fun LandingContent(
                 modifier = Modifier.weight(1f)
             )
             GameTile(
-                cover = R.drawable.cover_story_garden,
-                title = "Story Garden",
-                subtitle = "Read stories & tap words for audio",
-                accent = Color(0xFF66D17A),
-                enabled = playing,
-                onClick = onStoryGarden,
-                modifier = Modifier.weight(1f),
-                fitCover = true
-            )
-        }
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            GameTile(
                 cover = R.drawable.cover_sound_it_out,
                 title = "Sound It Out",
                 subtitle = "Blend the sounds, find the picture",
@@ -161,6 +136,8 @@ fun LandingContent(
                 modifier = Modifier.weight(1f),
                 fitCover = true
             )
+        }
+        GameRow {
             GameTile(
                 cover = R.drawable.cover_sound_match,
                 title = "Sound Match",
@@ -171,24 +148,19 @@ fun LandingContent(
                 modifier = Modifier.weight(1f),
                 fitCover = true
             )
-        }
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            GameTile(
-                cover = R.drawable.cover_flashcards,
-                title = "Word Flashcards",
-                subtitle = "Tap the letters, hear the word",
-                accent = Color(0xFFFF8C42),
-                enabled = playing,
-                onClick = onFlashcards,
-                modifier = Modifier.weight(1f),
-                fitCover = true
-            )
             Spacer(Modifier.weight(1f)) // room for the next game
         }
     }
+}
+
+/** One row of equally tall game tiles. */
+@Composable
+private fun GameRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier.height(IntrinsicSize.Max),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        content = content
+    )
 }
 
 @Composable
@@ -226,7 +198,7 @@ private fun Header(garden: GardenState) {
 
 /** Shown when the grown-up's daily play time is used up: kind, calm and with no pressure. */
 @Composable
-private fun RestingCard() {
+internal fun RestingCard() {
     ChunkyCard(
         borderColor = MaterialTheme.colorScheme.secondary,
         containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -291,7 +263,7 @@ private fun GardenProgressCard(garden: GardenState) {
 
 /** A big square picture button: a coloured picture area on top, the game name underneath. */
 @Composable
-private fun GameTile(
+internal fun GameTile(
     @DrawableRes cover: Int,
     title: String,
     subtitle: String,
