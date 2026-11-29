@@ -24,7 +24,8 @@ class SoundPoolEffects @Inject constructor(
         SoundEffect.CHIME to R.raw.chime,
         SoundEffect.SOFT to R.raw.soft,
         SoundEffect.BLOOM to R.raw.bloom,
-        SoundEffect.FANFARE to R.raw.fanfare
+        SoundEffect.FANFARE to R.raw.fanfare,
+        SoundEffect.SPARKLE to R.raw.sparkle
     )
 
     private val pool = SoundPool.Builder()

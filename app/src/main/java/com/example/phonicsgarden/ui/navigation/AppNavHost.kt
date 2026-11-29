@@ -41,6 +41,7 @@ import com.example.phonicsgarden.ui.parentgate.ParentGateDialog
 import com.example.phonicsgarden.ui.games.bubble.BubblePopScreen
 import com.example.phonicsgarden.ui.games.blend.BlendScreen
 import com.example.phonicsgarden.ui.games.monster.FeedMonsterScreen
+import com.example.phonicsgarden.ui.games.soundmatch.SoundMatchScreen
 import com.example.phonicsgarden.ui.games.tracing.TracingScreen
 import com.example.phonicsgarden.ui.landing.LandingScreen
 import com.example.phonicsgarden.ui.roundcomplete.RoundCompleteScreen
@@ -72,6 +73,7 @@ fun AppNavHost() {
         destination?.hasRoute<FeedMonster>() == true ||
         destination?.hasRoute<Tracing>() == true ||
         destination?.hasRoute<SoundItOut>() == true ||
+        destination?.hasRoute<SoundMatch>() == true ||
         destination?.hasRoute<StoryGarden>() == true
     val gameShowing by rememberUpdatedState(isGameScreen)
 
@@ -85,6 +87,7 @@ fun AppNavHost() {
             entry.destination.hasRoute<FeedMonster>() -> entry.toRoute<FeedMonster>().endless
             entry.destination.hasRoute<Tracing>() -> entry.toRoute<Tracing>().endless
             entry.destination.hasRoute<SoundItOut>() -> entry.toRoute<SoundItOut>().endless
+            entry.destination.hasRoute<SoundMatch>() -> entry.toRoute<SoundMatch>().endless
             else -> false
         }
     } ?: false
@@ -181,6 +184,7 @@ fun AppNavHost() {
                     onFeedMonster = { navController.navigate(SoundPicker(GameKind.FEED_MONSTER)) },
                     onTracing = { navController.navigate(SoundPicker(GameKind.TRACING)) },
                     onSoundItOut = { navController.navigate(SoundPicker(GameKind.SOUND_IT_OUT)) },
+                    onSoundMatch = { navController.navigate(SoundPicker(GameKind.SOUND_MATCH)) },
                     onStoryGarden = { navController.navigate(StoryGarden) }
                 )
             }
@@ -192,6 +196,7 @@ fun AppNavHost() {
                         GameKind.FEED_MONSTER -> "👾 Feed the Monster"
                         GameKind.TRACING -> "✏️ Tracing Garden"
                         GameKind.SOUND_IT_OUT -> "🔊 Sound It Out"
+                        GameKind.SOUND_MATCH -> "🐦 Sound Match"
                     },
                     // Blending uses plain letters only; digraphs and long vowels come later.
                     lettersOnly = game == GameKind.SOUND_IT_OUT,
@@ -202,6 +207,7 @@ fun AppNavHost() {
                             GameKind.FEED_MONSTER -> FeedMonster(letters, endless)
                             GameKind.TRACING -> Tracing(letters, endless)
                             GameKind.SOUND_IT_OUT -> SoundItOut(letters, endless)
+                            GameKind.SOUND_MATCH -> SoundMatch(letters, endless)
                         }
                         // The picker is replaced by the game, so Back from a game returns to the garden.
                         navController.navigate(target) { popUpTo<SoundPicker> { inclusive = true } }
@@ -237,6 +243,16 @@ fun AppNavHost() {
                     onFinished = { correct, total ->
                         navController.navigate(RoundComplete(correct, total)) {
                             popUpTo<Tracing> { inclusive = true }
+                        }
+                    }
+                )
+            }
+            composable<SoundMatch> {
+                SoundMatchScreen(
+                    onExit = { navController.popBackStack<Landing>(inclusive = false) },
+                    onFinished = { correct, total ->
+                        navController.navigate(RoundComplete(correct, total)) {
+                            popUpTo<SoundMatch> { inclusive = true }
                         }
                     }
                 )

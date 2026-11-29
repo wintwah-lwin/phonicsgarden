@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +49,7 @@ fun LandingScreen(
     onTracing: () -> Unit,
     onStoryGarden: () -> Unit = {},
     onSoundItOut: () -> Unit = {},
+    onSoundMatch: () -> Unit = {},
     viewModel: LandingViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsStateWithLifecycle()
@@ -61,7 +61,8 @@ fun LandingScreen(
         onFeedMonster = onFeedMonster,
         onTracing = onTracing,
         onStoryGarden = onStoryGarden,
-        onSoundItOut = onSoundItOut
+        onSoundItOut = onSoundItOut,
+        onSoundMatch = onSoundMatch
     )
 }
 
@@ -74,7 +75,8 @@ fun LandingContent(
     onTracing: () -> Unit,
     onStoryGarden: () -> Unit = {},
     playTimeUp: Boolean = false,
-    onSoundItOut: () -> Unit = {}
+    onSoundItOut: () -> Unit = {},
+    onSoundMatch: () -> Unit = {}
 ) {
     val playing = !playTimeUp
     Column(
@@ -155,7 +157,16 @@ fun LandingContent(
                 modifier = Modifier.weight(1f),
                 fitCover = true
             )
-            Spacer(Modifier.weight(1f)) // room for the next game
+            GameTile(
+                cover = R.drawable.cover_sound_match,
+                title = "Sound Match",
+                subtitle = "See a letter, find its sound",
+                accent = Color(0xFF42A5F5),
+                enabled = playing,
+                onClick = onSoundMatch,
+                modifier = Modifier.weight(1f),
+                fitCover = true
+            )
         }
     }
 }

@@ -18,7 +18,10 @@ enum class SoundEffect {
     BLOOM,
 
     /** A short fanfare when a round is finished. */
-    FANFARE
+    FANFARE,
+
+    /** A rising sparkle for a right answer in Sound Match. */
+    SPARKLE
 }
 
 /** Plays [SoundEffect]s. ViewModels only call this when the parent's Sound setting is on. */
