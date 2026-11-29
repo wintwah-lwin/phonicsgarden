@@ -25,7 +25,14 @@ object WordPictures {
         "rabbit" to "🐰", "rainbow" to "🌈", "ring" to "💍",
         "hat" to "🎩", "horse" to "🐴", "house" to "🏠",
         "bus" to "🚌", "ball" to "⚽", "bee" to "🐝",
-        "fish" to "🐟", "frog" to "🐸", "flower" to "🌸"
+        "fish" to "🐟", "frog" to "🐸", "flower" to "🌸",
+        "jet" to "✈️", "jeans" to "👖", "juice" to "🧃", "jacket" to "🧥",
+        "lion" to "🦁", "leaf" to "🍃", "lemon" to "🍋", "ladybug" to "🐞",
+        "queen" to "👑",
+        "van" to "🚐", "volcano" to "🌋", "violin" to "🎻", "vest" to "🦺",
+        "watch" to "⌚", "whale" to "🐳", "web" to "🕸️", "wolf" to "🐺", "watermelon" to "🍉",
+        "yoyo" to "🪀", "yarn" to "🧶", "yacht" to "⛵",
+        "zebra" to "🦓"
     )
 
     fun emojiFor(word: String): String? = emoji[word]

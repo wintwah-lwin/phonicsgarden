@@ -32,18 +32,16 @@ class StoryGardenViewModelTest {
 
     private val speaker = RecordingSpeaker()
 
-    private fun viewModel(phase: Int = 3, sound: Boolean = true) =
-        StoryGardenViewModel(FakeSettingsRepository(AppSettings(phase = phase, soundEnabled = sound)), speaker)
+    private fun viewModel(sound: Boolean = true) =
+        StoryGardenViewModel(FakeSettingsRepository(AppSettings(soundEnabled = sound)), speaker)
 
     @Test
-    fun onlyUnlockedStoriesAreShown_andTheRestAreCounted() = runTest {
-        val vm = viewModel(phase = 1)
+    fun everyStoryIsAvailableFromTheStart() = runTest {
+        val vm = viewModel()
         advanceUntilIdle()
 
         val state = vm.state.value
-        assertTrue(state.stories.all { it.phase <= 1 })
-        assertEquals(SeedStories.stories.size - state.stories.size, state.lockedCount)
-        assertTrue(state.lockedCount > 0)
+        assertEquals(SeedStories.stories, state.stories)
         assertEquals(state.stories.first(), state.selectedStory)
     }
 

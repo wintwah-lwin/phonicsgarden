@@ -22,7 +22,6 @@ class SettingsContentTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private var selectedPhase: Int? = null
     private var soundValue: Boolean? = null
     private var motionValue: Boolean? = null
     private var locked = false
@@ -40,7 +39,6 @@ class SettingsContentTest {
             PhonicsGardenTheme {
                 SettingsContent(
                     settings = settings,
-                    onPhaseSelected = { selectedPhase = it },
                     onSoundChanged = { soundValue = it },
                     onReducedMotionChanged = { motionValue = it },
                     onLock = { locked = true },
@@ -56,16 +54,9 @@ class SettingsContentTest {
     }
 
     @Test
-    fun selectingAPhase_reportsIt() {
+    fun explainsThatAllLettersAreAlwaysAvailable() {
         showSettings()
-        composeRule.onNodeWithText("Phase 2").performClick()
-        assertEquals(2, selectedPhase)
-    }
-
-    @Test
-    fun descriptionMatchesTheSelectedPhase() {
-        showSettings(AppSettings(phase = 2))
-        composeRule.onNodeWithText("Phase 2: adds m d g o c k").assertIsDisplayed()
+        composeRule.onNodeWithText("All 26 letters are always available", substring = true).assertIsDisplayed()
     }
 
     @Test

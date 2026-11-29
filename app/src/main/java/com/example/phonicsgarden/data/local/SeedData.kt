@@ -9,6 +9,10 @@ import com.example.phonicsgarden.data.local.entity.Word
  * of real phoneme pronunciations would be more accurate (future improvement).
  */
 object SeedData {
+    /**
+     * All 26 letters are available from the start. The "phase" is only the suggested teaching
+     * order (the sound picker offers each phase as a quick pick); it never locks anything.
+     */
     val graphemes = listOf(
         // Phase 1: s a t p i n
         Grapheme(1, "s", "sss", 1),
@@ -30,8 +34,23 @@ object SeedData {
         Grapheme(15, "r", "rrr", 3),
         Grapheme(16, "h", "huh", 3),
         Grapheme(17, "b", "buh", 3),
-        Grapheme(18, "f", "fff", 3)
+        Grapheme(18, "f", "fff", 3),
+        // Phase 4: j l q v w x y z
+        Grapheme(19, "j", "juh", 4),
+        Grapheme(20, "l", "lll", 4),
+        Grapheme(21, "q", "kwuh", 4),
+        Grapheme(22, "v", "vvv", 4),
+        Grapheme(23, "w", "wuh", 4),
+        Grapheme(24, "x", "ks", 4),
+        Grapheme(25, "y", "yuh", 4),
+        Grapheme(26, "z", "zzz", 4)
     )
+
+    /**
+     * Letters that have no picture word in Feed the Monster (no emoji for a word that starts
+     * with the "x" sound), so that game simply skips them. Bubble Pop and Tracing still teach them.
+     */
+    val lettersWithoutPictureWords = setOf("x")
 
     /** Every word with a picture, tagged with the phase of its first letter. */
     val words: List<Word> = WordPictures.emoji.map { (text, emoji) ->

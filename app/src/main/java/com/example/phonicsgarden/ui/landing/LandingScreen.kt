@@ -1,23 +1,23 @@
 package com.example.phonicsgarden.ui.landing
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,11 +27,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.phonicsgarden.R
+import com.example.phonicsgarden.ui.components.ChunkyCard
+import com.example.phonicsgarden.ui.components.StatPill
 
 /** Connects the landing page to its ViewModel. The UI itself lives in [LandingContent]. */
 @Composable
@@ -64,154 +70,231 @@ fun LandingContent(
     onStoryGarden: () -> Unit = {},
     playTimeUp: Boolean = false
 ) {
+    val playing = !playTimeUp
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)) {
-            Text(
-                "🐝 Phonics Garden 🌱",
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                "Let's play and grow some sounds! 🌟",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
+        Header(garden)
 
         if (playTimeUp) RestingCard()
 
-        GardenCard(garden)
+        GardenProgressCard(garden)
 
-        val playing = !playTimeUp
-        GameTile(
-            emoji = "🫧",
-            title = "Bubble Pop",
-            subtitle = "Hear a sound and pop the letter",
-            badgeColor = Color(0xFFE0F7FA),
-            enabled = playing,
-            onClick = onBubblePop
-        )
-        GameTile(
-            emoji = "👾",
-            title = "Feed the Monster",
-            subtitle = "Feed me words that start with a sound",
-            badgeColor = Color(0xFFF3E5F5),
-            enabled = playing,
-            onClick = onFeedMonster
-        )
-        GameTile(
-            emoji = "✏️",
-            title = "Tracing Garden",
-            subtitle = "Trace a letter and watch it bloom",
-            badgeColor = Color(0xFFFFF8E1),
-            enabled = playing,
-            onClick = onTracing
-        )
-        GameTile(
-            emoji = "📖",
-            title = "Story Garden",
-            subtitle = "Read stories & tap words for audio",
-            badgeColor = Color(0xFFE8F5E9),
-            enabled = playing,
-            onClick = onStoryGarden
-        )
+        Text("Pick a game", style = MaterialTheme.typography.titleLarge)
+
+        // Two tiles per row on a phone, like a grid of big picture buttons.
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            GameTile(
+                emoji = "🫧",
+                title = "Bubble Pop",
+                subtitle = "Hear a sound and pop the letter",
+                accent = Color(0xFF4FC3F7),
+                enabled = playing,
+                onClick = onBubblePop,
+                modifier = Modifier.weight(1f)
+            )
+            GameTile(
+                emoji = "👾",
+                title = "Feed the Monster",
+                subtitle = "Feed me words that start with a sound",
+                accent = Color(0xFFB388FF),
+                enabled = playing,
+                onClick = onFeedMonster,
+                modifier = Modifier.weight(1f),
+                showMonster = true
+            )
+        }
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            GameTile(
+                emoji = "✏️",
+                title = "Tracing Garden",
+                subtitle = "Trace a letter and watch it bloom",
+                accent = Color(0xFFFFC83D),
+                enabled = playing,
+                onClick = onTracing,
+                modifier = Modifier.weight(1f)
+            )
+            GameTile(
+                emoji = "📖",
+                title = "Story Garden",
+                subtitle = "Read stories & tap words for audio",
+                accent = Color(0xFF66D17A),
+                enabled = playing,
+                onClick = onStoryGarden,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun Header(garden: GardenState) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(56.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.surface)
+        ) {
+            Text("🐝", fontSize = 32.sp)
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "Phonics Garden",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                "Let's play and grow some sounds! 🌟",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        StatPill(emoji = "🌸", text = "${garden.mastered}")
     }
 }
 
 /** Shown when the grown-up's daily play time is used up: kind, calm and with no pressure. */
 @Composable
 private fun RestingCard() {
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-        modifier = Modifier.fillMaxWidth()
+    ChunkyCard(
+        borderColor = MaterialTheme.colorScheme.secondary,
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = 20.dp
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("🌙 That's enough playing for today!", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Your garden will be waiting for you tomorrow. Great job today!")
-        }
+        Text(
+            "🌙 That's enough playing for today!",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer
+        )
+        Text(
+            "Your garden will be waiting for you tomorrow. Great job today!",
+            color = MaterialTheme.colorScheme.onSecondaryContainer
+        )
     }
 }
 
 @Composable
-private fun GardenCard(garden: GardenState) {
+private fun GardenProgressCard(garden: GardenState) {
     val growing = (garden.total - garden.mastered).coerceAtLeast(0)
     val progress = if (garden.total > 0) garden.mastered.toFloat() / garden.total.toFloat() else 0f
 
-    Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-        modifier = Modifier.fillMaxWidth()
+    ChunkyCard(
+        modifier = Modifier.fillMaxWidth(),
+        borderColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
+        contentPadding = 18.dp
     ) {
-        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("Your Garden Progress 🌻", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("${garden.mastered} / ${garden.total} grown", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-            }
-
-            LinearProgressIndicator(
-                progress = { progress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(10.dp)
-                    .clip(RoundedCornerShape(5.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = Color.White.copy(alpha = 0.6f)
-            )
-
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Your Garden 🌻", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                text = if (garden.mastered == 0) "🌱".repeat(garden.total.coerceAtMost(10)) else "🌸".repeat(garden.mastered) + "🌱".repeat(growing.coerceAtMost(10)),
-                fontSize = 28.sp
+                "${garden.mastered} of ${garden.total} sounds grown",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
             )
         }
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier
+                .padding(vertical = 10.dp)
+                .fillMaxWidth()
+                .height(14.dp)
+                .clip(CircleShape),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.primaryContainer
+        )
+        Text(
+            text = if (garden.mastered == 0) {
+                "🌱".repeat(garden.total.coerceIn(0, 10))
+            } else {
+                "🌸".repeat(garden.mastered) + "🌱".repeat(growing.coerceAtMost(10))
+            },
+            fontSize = 24.sp
+        )
     }
 }
 
+/** A big square picture button: a coloured picture area on top, the game name underneath. */
 @Composable
 private fun GameTile(
     emoji: String,
     title: String,
     subtitle: String,
-    badgeColor: Color,
+    accent: Color,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showMonster: Boolean = false
 ) {
-    Card(
+    ChunkyCard(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
-        modifier = Modifier.fillMaxWidth()
+        borderColor = accent,
+        modifier = modifier.fillMaxHeight(),
+        contentPadding = 10.dp
     ) {
-        Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(badgeColor)
-            ) {
-                Text(emoji, fontSize = 36.sp)
-            }
-            Spacer(Modifier.width(16.dp))
-            Column {
-                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1.25f)
+                .clip(RoundedCornerShape(20.dp))
+                .background(accent.copy(alpha = 0.22f))
+        ) {
+            if (showMonster) {
+                // Decorative: the tile's title already says what it is.
+                Image(
+                    painter = painterResource(id = R.drawable.monster),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(8.dp)
+                        .clearAndSetSemantics { }
+                )
+            } else {
+                Text(emoji, fontSize = 52.sp)
             }
         }
+        Text(
+            title,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 10.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            subtitle,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 2.dp, bottom = 4.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            minLines = 2,
+            maxLines = 2
+        )
     }
 }

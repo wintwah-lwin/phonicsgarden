@@ -59,6 +59,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.phonicsgarden.engine.BubbleField
 import com.example.phonicsgarden.engine.Challenge
+import com.example.phonicsgarden.ui.components.GameTopBar
 import com.example.phonicsgarden.ui.games.Feedback
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -81,6 +82,7 @@ private val BubbleColors = listOf(
 @Composable
 fun BubblePopScreen(
     onFinished: (correct: Int, total: Int) -> Unit,
+    onExit: () -> Unit = {},
     viewModel: BubblePopViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -100,7 +102,8 @@ fun BubblePopScreen(
         state = state,
         floating = !state.reducedMotion && !screenReaderOn,
         onReplaySound = viewModel::replaySound,
-        onAnswer = viewModel::onAnswer
+        onAnswer = viewModel::onAnswer,
+        onExit = onExit
     )
 }
 
@@ -110,7 +113,8 @@ fun BubblePopContent(
     state: BubblePopState,
     floating: Boolean,
     onReplaySound: () -> Unit,
-    onAnswer: (String) -> Unit
+    onAnswer: (String) -> Unit,
+    onExit: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -119,20 +123,9 @@ fun BubblePopContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("🫧 Bubble Pop 🫧", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        GameTopBar(current = state.questionNumber, total = state.total, onExit = onExit)
 
-        if (state.total > 0) {
-            LinearProgressIndicator(
-                progress = { state.questionNumber.toFloat() / state.total },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.primaryContainer
-            )
-            Text("${state.questionNumber} of ${state.total}", style = MaterialTheme.typography.labelLarge)
-        }
+        Text("🫧 Bubble Pop 🫧", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
         OutlinedButton(onClick = onReplaySound) {
             Text("🔊 Hear it again", fontSize = 20.sp)

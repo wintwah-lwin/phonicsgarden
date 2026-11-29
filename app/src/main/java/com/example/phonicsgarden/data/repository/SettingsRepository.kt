@@ -12,7 +12,6 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 data class AppSettings(
-    val phase: Int = 1,
     val soundEnabled: Boolean = true,
     val reducedMotion: Boolean = false,
     /** Minutes of play per day before the app suggests a break. 0 means no limit. */
@@ -24,7 +23,6 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 
 interface SettingsRepository {
     val settings: Flow<AppSettings>
-    suspend fun setPhase(phase: Int)
     suspend fun setSoundEnabled(enabled: Boolean)
     suspend fun setReducedMotion(enabled: Boolean)
     suspend fun setDailyLimitMinutes(minutes: Int)
@@ -37,7 +35,6 @@ class SettingsRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : SettingsRepository {
     private object Keys {
-        val PHASE = intPreferencesKey("phase")
         val SOUND = booleanPreferencesKey("sound_enabled")
         val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
         val DAILY_LIMIT = intPreferencesKey("daily_limit_minutes")
@@ -46,16 +43,11 @@ class SettingsRepositoryImpl @Inject constructor(
 
     override val settings: Flow<AppSettings> = context.dataStore.data.map { prefs ->
         AppSettings(
-            phase = prefs[Keys.PHASE] ?: 1,
             soundEnabled = prefs[Keys.SOUND] ?: true,
             reducedMotion = prefs[Keys.REDUCED_MOTION] ?: false,
             dailyLimitMinutes = prefs[Keys.DAILY_LIMIT] ?: 0,
             darkModeEnabled = prefs[Keys.DARK_MODE] ?: false
         )
-    }
-
-    override suspend fun setPhase(phase: Int) {
-        context.dataStore.edit { it[Keys.PHASE] = phase }
     }
 
     override suspend fun setSoundEnabled(enabled: Boolean) {

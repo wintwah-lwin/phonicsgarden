@@ -89,7 +89,7 @@ class LetterShapesTest {
 
     @Test
     fun `unknown letters return no shape`() {
-        assertFalse(LetterShapes.hasShape("z"))
-        assertTrue(LetterShapes.waypoints("z").isEmpty())
+        assertFalse(LetterShapes.hasShape("?"))
+        assertTrue(LetterShapes.waypoints("?").isEmpty())
     }
 }

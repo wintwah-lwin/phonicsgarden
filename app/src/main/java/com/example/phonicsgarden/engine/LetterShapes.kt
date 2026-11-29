@@ -80,7 +80,26 @@ object LetterShapes {
         "f" to listOf(
             pts(0.68f, 0.18f, 0.58f, 0.11f, 0.46f, 0.15f, 0.42f, 0.28f, 0.42f, 0.50f, 0.42f, 0.75f),
             pts(0.28f, 0.38f, 0.42f, 0.38f, 0.62f, 0.38f)
-        )
+        ),
+        "l" to listOf(pts(0.50f, 0.10f, 0.50f, 0.42f, 0.50f, 0.75f)),
+        "j" to listOf(
+            pts(0.55f, 0.35f, 0.55f, 0.60f, 0.55f, 0.80f, 0.49f, 0.91f, 0.36f, 0.95f, 0.26f, 0.90f),
+            pts(0.55f, 0.18f) // the dot: a single tap
+        ),
+        "q" to listOf(roundBody(), pts(0.72f, 0.35f, 0.72f, 0.65f, 0.72f, 0.95f)),
+        "v" to listOf(pts(0.28f, 0.35f, 0.39f, 0.55f, 0.50f, 0.75f, 0.61f, 0.55f, 0.72f, 0.35f)),
+        "w" to listOf(
+            pts(0.18f, 0.35f, 0.26f, 0.55f, 0.34f, 0.75f, 0.42f, 0.55f, 0.50f, 0.40f, 0.58f, 0.55f, 0.66f, 0.75f, 0.74f, 0.55f, 0.82f, 0.35f)
+        ),
+        "x" to listOf(
+            pts(0.30f, 0.35f, 0.50f, 0.55f, 0.70f, 0.75f),
+            pts(0.70f, 0.35f, 0.50f, 0.55f, 0.30f, 0.75f)
+        ),
+        "y" to listOf(
+            pts(0.30f, 0.35f, 0.40f, 0.55f, 0.50f, 0.75f),
+            pts(0.70f, 0.35f, 0.58f, 0.62f, 0.46f, 0.88f, 0.36f, 0.95f)
+        ),
+        "z" to listOf(pts(0.30f, 0.38f, 0.50f, 0.38f, 0.70f, 0.38f, 0.50f, 0.56f, 0.30f, 0.75f, 0.50f, 0.75f, 0.70f, 0.75f))
     )
 
     fun hasShape(letter: String): Boolean = letter in shapes

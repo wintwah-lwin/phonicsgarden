@@ -87,10 +87,4 @@ class StoryGardenContentTest {
         assertEquals(1, readSentence)
     }
 
-    @Test
-    fun saysMoreStoriesWillAppearWhenSomeAreLocked() {
-        show(StoryGardenState(stories = stories, selectedStory = stories.first(), lockedCount = 4))
-
-        composeRule.onNodeWithText("More stories appear", substring = true).assertIsDisplayed()
-    }
 }

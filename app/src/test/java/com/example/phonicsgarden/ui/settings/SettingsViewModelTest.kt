@@ -23,17 +23,12 @@ class SettingsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val settingsFlow = MutableStateFlow(AppSettings())
-    private var lastPhaseSet: Int? = null
     private var lastSoundSet: Boolean? = null
     private var lastMotionSet: Boolean? = null
     private var lastDarkModeSet: Boolean? = null
 
     private val fakeRepository = object : SettingsRepository {
         override val settings = settingsFlow
-        override suspend fun setPhase(phase: Int) {
-            lastPhaseSet = phase
-            settingsFlow.value = settingsFlow.value.copy(phase = phase)
-        }
         override suspend fun setSoundEnabled(enabled: Boolean) {
             lastSoundSet = enabled
             settingsFlow.value = settingsFlow.value.copy(soundEnabled = enabled)
@@ -49,19 +44,6 @@ class SettingsViewModelTest {
             lastDarkModeSet = enabled
             settingsFlow.value = settingsFlow.value.copy(darkModeEnabled = enabled)
         }
-    }
-
-    @Test
-    fun setPhase_updatesRepositoryAndState() = runTest {
-        val viewModel = SettingsViewModel(fakeRepository, FakeWordRepository(), FakePlayTimeRepository())
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.settings.collect {}
-        }
-
-        viewModel.setPhase(2)
-
-        assertEquals(2, lastPhaseSet)
-        assertEquals(2, viewModel.settings.value.phase)
     }
 
     @Test

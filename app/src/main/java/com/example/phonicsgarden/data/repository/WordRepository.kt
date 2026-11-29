@@ -22,11 +22,12 @@ sealed interface WordPackSyncResult {
 
 interface WordRepository {
     fun observeGraphemes(): Flow<List<Grapheme>>
-    suspend fun graphemesUpToPhase(phase: Int): List<Grapheme>
+    /** Every letter sound. Nothing is locked; the sound picker lets a grown-up narrow it down. */
+    suspend fun allGraphemes(): List<Grapheme>
     suspend fun wordsStartingWith(letter: String): List<Word>
 
-    /** Words (all of which have pictures) for the given phase and below. */
-    suspend fun wordsUpToPhase(phase: Int): List<Word>
+    /** Every word (all of which have pictures). */
+    suspend fun allWords(): List<Word>
 
     /** How many extra words have been downloaded from the online word pack. */
     fun observeDownloadedWordCount(): Flow<Int>
@@ -46,19 +47,21 @@ class WordRepositoryImpl @Inject constructor(
 
     override fun observeGraphemes(): Flow<List<Grapheme>> = graphemeDao.observeAll()
 
-    override suspend fun graphemesUpToPhase(phase: Int): List<Grapheme> =
-        graphemeDao.getUpToPhase(phase)
+    override suspend fun allGraphemes(): List<Grapheme> = graphemeDao.getAll()
 
     override suspend fun wordsStartingWith(letter: String): List<Word> =
         wordDao.byFirstLetter(letter)
 
-    override suspend fun wordsUpToPhase(phase: Int): List<Word> = wordDao.upToPhase(phase)
+    override suspend fun allWords(): List<Word> = wordDao.getAll()
 
     override fun observeDownloadedWordCount(): Flow<Int> =
         wordDao.observeCountBySource(Word.SOURCE_PACK)
 
     override suspend fun seedIfEmpty() {
-        if (graphemeDao.count() == 0) graphemeDao.insertAll(SeedData.graphemes)
+        // Adds any sound that is not stored yet, so an older install (18 letters) gains the rest.
+        val stored = graphemeDao.getAll().map { it.id }.toSet()
+        val missing = SeedData.graphemes.filter { it.id !in stored }
+        if (missing.isNotEmpty()) graphemeDao.insertAll(missing)
         // Words are inserted with IGNORE on conflict, so this is cheap and adds new bundled words.
         wordDao.insertAll(SeedData.words)
     }

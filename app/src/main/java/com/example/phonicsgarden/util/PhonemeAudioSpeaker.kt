@@ -34,7 +34,9 @@ class PhonemeAudioSpeaker @Inject constructor(
     private val soundToLetterMap = mapOf(
         "sss" to "s", "ah" to "a", "tuh" to "t", "puh" to "p", "ih" to "i", "nnn" to "n",
         "mmm" to "m", "duh" to "d", "guh" to "g", "aw" to "o", "kuh" to "c",
-        "eh" to "e", "uh" to "u", "rrr" to "r", "huh" to "h", "buh" to "b", "fff" to "f"
+        "eh" to "e", "uh" to "u", "rrr" to "r", "huh" to "h", "buh" to "b", "fff" to "f",
+        "juh" to "j", "lll" to "l", "kwuh" to "q", "vvv" to "v", "wuh" to "w", "ks" to "x",
+        "yuh" to "y", "zzz" to "z"
     )
 
     init {
@@ -64,6 +66,10 @@ class PhonemeAudioSpeaker @Inject constructor(
 
         // Fallback to Android TextToSpeech
         ttsSpeaker.speak(text)
+    }
+
+    override fun stop() {
+        ttsSpeaker.stop()
     }
 
     private fun extractLetterSound(text: String): String? {

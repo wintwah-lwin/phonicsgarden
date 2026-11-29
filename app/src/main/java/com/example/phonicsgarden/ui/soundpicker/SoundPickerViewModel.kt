@@ -18,6 +18,9 @@ import javax.inject.Inject
 
 data class SoundGroup(val group: SoundSelection.Group, val sounds: List<Grapheme>)
 
+/** A shortcut that ticks one teaching set of sounds (phase 1 = s a t p i n, and so on). */
+data class SoundPreset(val phase: Int, val letters: List<String>)
+
 data class SoundPickerState(
     val groups: List<SoundGroup> = emptyList(),
     /** Letters currently ticked. */
@@ -26,6 +29,13 @@ data class SoundPickerState(
 ) {
     val totalCount: Int get() = groups.sumOf { it.sounds.size }
     val canStart: Boolean get() = selected.isNotEmpty()
+
+    /** Quick picks, one per teaching phase, in the usual order for introducing sounds. */
+    val presets: List<SoundPreset>
+        get() = groups.flatMap { it.sounds }
+            .groupBy { it.phase }
+            .toSortedMap()
+            .map { (phase, sounds) -> SoundPreset(phase, sounds.sortedBy { it.id }.map { it.letter }) }
 
     /**
      * What to hand to the game. Everything ticked means "no choice" (an empty string), so the
@@ -52,8 +62,7 @@ class SoundPickerViewModel @Inject constructor(
             wordRepository.seedIfEmpty()
             val settings = settingsRepository.settings.first()
             soundEnabled = settings.soundEnabled
-            // Only sounds the grown-up has unlocked (Settings > phase) can be picked.
-            val graphemes = wordRepository.graphemesUpToPhase(settings.phase)
+            val graphemes = wordRepository.allGraphemes()
             val groups = SoundSelection.Group.entries.mapNotNull { group ->
                 val sounds = graphemes.filter { SoundSelection.groupOf(it) == group }
                 if (sounds.isEmpty()) null else SoundGroup(group, sounds)
@@ -82,6 +91,11 @@ class SoundPickerViewModel @Inject constructor(
             val allOn = letters.all { it in state.selected }
             state.copy(selected = if (allOn) state.selected - letters.toSet() else state.selected + letters)
         }
+    }
+
+    /** Ticks exactly the sounds in one quick pick (for example the first six sounds). */
+    fun selectPreset(preset: SoundPreset) {
+        _state.update { it.copy(selected = preset.letters.toSet()) }
     }
 
     fun selectAll() {

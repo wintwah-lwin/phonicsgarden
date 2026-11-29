@@ -101,7 +101,7 @@ fun StoryGardenContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        // Story selector (only stories the grown-up has unlocked)
+        // Story selector
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -115,13 +115,6 @@ fun StoryGardenContent(
                     label = { Text("${story.emoji} ${story.title}") }
                 )
             }
-        }
-        if (state.lockedCount > 0) {
-            Text(
-                "More stories appear when a grown-up unlocks more sounds in Settings.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
 
         val story = state.selectedStory

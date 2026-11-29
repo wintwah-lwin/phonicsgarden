@@ -48,7 +48,6 @@ class SettingsViewModel @Inject constructor(
     private val _syncStatus = MutableStateFlow<SyncStatus>(SyncStatus.Idle)
     val syncStatus: StateFlow<SyncStatus> = _syncStatus.asStateFlow()
 
-    fun setPhase(phase: Int) = viewModelScope.launch { repository.setPhase(phase) }
     fun setSoundEnabled(enabled: Boolean) = viewModelScope.launch { repository.setSoundEnabled(enabled) }
     fun setReducedMotion(enabled: Boolean) = viewModelScope.launch { repository.setReducedMotion(enabled) }
     fun setDailyLimitMinutes(minutes: Int) = viewModelScope.launch { repository.setDailyLimitMinutes(minutes) }

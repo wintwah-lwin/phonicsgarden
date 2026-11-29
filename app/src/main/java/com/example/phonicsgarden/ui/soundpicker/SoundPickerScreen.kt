@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,6 +51,7 @@ fun SoundPickerScreen(
         state = state,
         onToggleSound = viewModel::toggle,
         onToggleGroup = viewModel::toggleGroup,
+        onSelectPreset = viewModel::selectPreset,
         onSelectAll = viewModel::selectAll,
         onClear = viewModel::clearAll,
         onStart = { onStart(state.startArgument) },
@@ -65,6 +67,7 @@ fun SoundPickerContent(
     state: SoundPickerState,
     onToggleSound: (com.example.phonicsgarden.data.local.entity.Grapheme) -> Unit,
     onToggleGroup: (SoundSelection.Group) -> Unit,
+    onSelectPreset: (SoundPreset) -> Unit,
     onSelectAll: () -> Unit,
     onClear: () -> Unit,
     onStart: () -> Unit,
@@ -92,6 +95,26 @@ fun SoundPickerContent(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = onSelectAll) { Text("Select all") }
                 TextButton(onClick = onClear) { Text("Clear") }
+            }
+
+            // Quick picks: the usual teaching order, for a grown-up who wants a gentle start.
+            if (state.presets.size > 1) {
+                Text(
+                    "Quick picks",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    state.presets.forEach { preset ->
+                        OutlinedButton(onClick = { onSelectPreset(preset) }) {
+                            Text("Set ${preset.phase}: ${preset.letters.joinToString(" ")}")
+                        }
+                    }
+                }
             }
 
             state.groups.forEach { group ->

@@ -22,33 +22,56 @@ class SoundPickerViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val speaker = FakeTtsSpeaker()
+    private val allLetters = ('a'..'z').map { it.toString() }.toSet()
 
-    private fun viewModel(phase: Int = 1, sound: Boolean = true) = SoundPickerViewModel(
+    private fun viewModel(sound: Boolean = true) = SoundPickerViewModel(
         FakeWordRepository(),
-        FakeSettingsRepository(AppSettings(phase = phase, soundEnabled = sound)),
+        FakeSettingsRepository(AppSettings(soundEnabled = sound)),
         speaker
     )
 
     @Test
-    fun startsWithEveryUnlockedSoundTicked_andOnlyUnlockedOnesShown() = runTest {
-        val vm = viewModel(phase = 1)
+    fun offersAll26Sounds_withEverythingTickedToStart() = runTest {
+        val vm = viewModel()
         advanceUntilIdle()
 
         val state = vm.state.value
         assertTrue(state.loaded)
-        assertEquals(setOf("s", "a", "t", "p", "i", "n"), state.selected)
-        assertEquals(6, state.totalCount)
+        assertEquals(allLetters, state.selected)
+        assertEquals(26, state.totalCount)
         assertEquals("", state.startArgument) // everything ticked = no restriction
     }
 
     @Test
     fun groups_splitVowelsAndConsonants() = runTest {
-        val vm = viewModel(phase = 1)
+        val vm = viewModel()
         advanceUntilIdle()
 
         val groups = vm.state.value.groups.associate { it.group to it.sounds.map { s -> s.letter }.toSet() }
-        assertEquals(setOf("a", "i"), groups[SoundSelection.Group.VOWELS])
-        assertEquals(setOf("s", "t", "p", "n"), groups[SoundSelection.Group.CONSONANTS])
+        assertEquals(setOf("a", "e", "i", "o", "u"), groups[SoundSelection.Group.VOWELS])
+        assertEquals(allLetters - setOf("a", "e", "i", "o", "u"), groups[SoundSelection.Group.CONSONANTS])
+    }
+
+    @Test
+    fun quickPicks_followTheTeachingOrder() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        val presets = vm.state.value.presets
+        assertEquals(listOf(1, 2, 3, 4), presets.map { it.phase })
+        assertEquals(listOf("s", "a", "t", "p", "i", "n"), presets.first().letters)
+        assertEquals(26, presets.sumOf { it.letters.size })
+    }
+
+    @Test
+    fun selectPreset_ticksOnlyThatSet() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.selectPreset(vm.state.value.presets.first())
+
+        assertEquals(setOf("s", "a", "t", "p", "i", "n"), vm.state.value.selected)
+        assertEquals("a,i,n,p,s,t", vm.state.value.startArgument)
     }
 
     @Test
@@ -59,7 +82,8 @@ class SoundPickerViewModelTest {
 
         vm.toggle(s)
         assertFalse("s" in vm.state.value.selected)
-        assertEquals("a,i,n,p,t", vm.state.value.startArgument)
+        assertFalse("s" in vm.state.value.startArgument.split(","))
+        assertEquals(25, vm.state.value.selected.size)
         assertEquals(listOf(s.spokenSound), speaker.spokenTexts)
 
         vm.toggle(s)
@@ -82,10 +106,10 @@ class SoundPickerViewModelTest {
         advanceUntilIdle()
 
         vm.toggleGroup(SoundSelection.Group.VOWELS)
-        assertEquals(setOf("s", "t", "p", "n"), vm.state.value.selected)
+        assertEquals(allLetters - setOf("a", "e", "i", "o", "u"), vm.state.value.selected)
 
         vm.toggleGroup(SoundSelection.Group.VOWELS)
-        assertEquals(6, vm.state.value.selected.size)
+        assertEquals(26, vm.state.value.selected.size)
     }
 
     @Test
@@ -97,7 +121,7 @@ class SoundPickerViewModelTest {
 
         vm.toggleGroup(SoundSelection.Group.VOWELS)
 
-        assertEquals(setOf("a", "i"), vm.state.value.selected)
+        assertEquals(setOf("a", "e", "i", "o", "u"), vm.state.value.selected)
     }
 
     @Test
@@ -110,6 +134,6 @@ class SoundPickerViewModelTest {
 
         vm.selectAll()
         assertTrue(vm.state.value.canStart)
-        assertEquals(6, vm.state.value.selected.size)
+        assertEquals(26, vm.state.value.selected.size)
     }
 }

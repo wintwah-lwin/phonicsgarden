@@ -35,12 +35,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.phonicsgarden.data.repository.AppSettings
 import com.example.phonicsgarden.engine.PlayLimit
 
-private val phaseDescriptions = mapOf(
-    1 to "Phase 1: s a t p i n",
-    2 to "Phase 2: adds m d g o c k",
-    3 to "Phase 3: adds e u r h b f"
-)
-
 /** Adult/Parent preferences screen protected by Parent Gate. */
 @Composable
 fun SettingsScreen(
@@ -54,7 +48,6 @@ fun SettingsScreen(
     val playedToday by viewModel.playedTodayMinutes.collectAsStateWithLifecycle()
     SettingsContent(
         settings = settings,
-        onPhaseSelected = viewModel::setPhase,
         onSoundChanged = viewModel::setSoundEnabled,
         onReducedMotionChanged = viewModel::setReducedMotion,
         onDarkModeChanged = viewModel::setDarkModeEnabled,
@@ -72,7 +65,6 @@ fun SettingsScreen(
 @Composable
 fun SettingsContent(
     settings: AppSettings,
-    onPhaseSelected: (Int) -> Unit,
     onSoundChanged: (Boolean) -> Unit,
     onReducedMotionChanged: (Boolean) -> Unit,
     onDarkModeChanged: (Boolean) -> Unit = {},
@@ -104,7 +96,7 @@ fun SettingsContent(
             }
         }
 
-        PhonicsPhaseCard(settings.phase, onPhaseSelected)
+        LettersInfoCard()
 
         AppearanceCard(
             soundEnabled = settings.soundEnabled,
@@ -133,7 +125,7 @@ fun SettingsContent(
 }
 
 @Composable
-private fun PhonicsPhaseCard(currentPhase: Int, onPhaseSelected: (Int) -> Unit) {
+private fun LettersInfoCard() {
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -141,16 +133,10 @@ private fun PhonicsPhaseCard(currentPhase: Int, onPhaseSelected: (Int) -> Unit) 
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Letters and Sounds", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                phaseDescriptions.keys.forEach { phase ->
-                    FilterChip(
-                        selected = currentPhase == phase,
-                        onClick = { onPhaseSelected(phase) },
-                        label = { Text("Phase $phase") }
-                    )
-                }
-            }
-            Text(phaseDescriptions[currentPhase] ?: "", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "All 26 letters are always available. Before each game, choose which sounds to practise.",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

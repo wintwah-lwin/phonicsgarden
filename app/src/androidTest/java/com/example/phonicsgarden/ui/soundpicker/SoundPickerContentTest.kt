@@ -41,6 +41,7 @@ class SoundPickerContentTest {
                     state = SoundPickerState(groups = groups, selected = selected, loaded = true),
                     onToggleSound = { toggled += it.letter },
                     onToggleGroup = { groupToggled = it },
+                    onSelectPreset = {},
                     onSelectAll = {},
                     onClear = {},
                     onStart = { started = true },

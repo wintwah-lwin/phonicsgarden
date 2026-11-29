@@ -2,6 +2,7 @@ package com.example.phonicsgarden.ui.roundcomplete
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,6 +40,26 @@ class RoundCompleteScreenTest {
 
         composeRule.onNodeWithText("That's all the playing for today. Your garden will be here tomorrow!")
             .assertIsDisplayed()
+    }
+
+    @Test
+    fun showsStarsForTheScore_andAlwaysAtLeastOne() {
+        composeRule.setContent {
+            PhonicsGardenTheme {
+                RoundCompleteContent(correct = 6, total = 6, limitReached = false, onDone = {})
+            }
+        }
+        composeRule.onNodeWithContentDescription("3 of 3 stars").assertIsDisplayed()
+    }
+
+    @Test
+    fun aRoughRoundStillEarnsOneStar() {
+        composeRule.setContent {
+            PhonicsGardenTheme {
+                RoundCompleteContent(correct = 0, total = 6, limitReached = false, onDone = {})
+            }
+        }
+        composeRule.onNodeWithContentDescription("1 of 3 stars").assertIsDisplayed()
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -14,7 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.example.phonicsgarden.ui.components.SkyBackground
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -110,10 +113,13 @@ fun AppNavHost() {
         )
     }
 
+    // One sky-and-clouds background behind every screen; the Scaffold itself is see-through.
+    SkyBackground {
     Scaffold(
+        containerColor = Color.Transparent,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)) {
                     items.forEach { item ->
                         NavigationBarItem(
                             selected = item.selected,
@@ -171,6 +177,7 @@ fun AppNavHost() {
             }
             composable<BubblePop> {
                 BubblePopScreen(
+                    onExit = { navController.popBackStack<Landing>(inclusive = false) },
                     onFinished = { correct, total ->
                         navController.navigate(RoundComplete(correct, total)) {
                             popUpTo<BubblePop> { inclusive = true }
@@ -180,6 +187,7 @@ fun AppNavHost() {
             }
             composable<FeedMonster> {
                 FeedMonsterScreen(
+                    onExit = { navController.popBackStack<Landing>(inclusive = false) },
                     onFinished = { correct, total ->
                         navController.navigate(RoundComplete(correct, total)) {
                             popUpTo<FeedMonster> { inclusive = true }
@@ -189,6 +197,7 @@ fun AppNavHost() {
             }
             composable<Tracing> {
                 TracingScreen(
+                    onExit = { navController.popBackStack<Landing>(inclusive = false) },
                     onFinished = { correct, total ->
                         navController.navigate(RoundComplete(correct, total)) {
                             popUpTo<Tracing> { inclusive = true }
@@ -223,5 +232,6 @@ fun AppNavHost() {
                 PrivacyScreen(onBack = { navController.popBackStack() })
             }
         }
+    }
     }
 }

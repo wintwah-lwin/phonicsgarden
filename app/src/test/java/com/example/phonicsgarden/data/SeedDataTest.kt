@@ -33,6 +33,11 @@ class SeedDataTest {
     }
 
     @Test
+    fun `all 26 letters are available from the start`() {
+        assertEquals(('a'..'z').map { it.toString() }, SeedData.graphemes.map { it.letter }.sorted())
+    }
+
+    @Test
     fun `grapheme ids are unique`() {
         val ids = SeedData.graphemes.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
@@ -40,7 +45,7 @@ class SeedDataTest {
 
     @Test
     fun `every taught letter has at least one word to play with`() {
-        SeedData.graphemes.forEach { g ->
+        SeedData.graphemes.filter { it.letter !in SeedData.lettersWithoutPictureWords }.forEach { g ->
             assertTrue("No word for ${g.letter}", SeedData.words.any { it.firstLetter == g.letter })
         }
     }

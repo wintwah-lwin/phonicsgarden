@@ -4,6 +4,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -49,11 +52,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.phonicsgarden.engine.TracePoint
+import com.example.phonicsgarden.ui.components.GameTopBar
 import com.example.phonicsgarden.ui.games.Feedback
 
 @Composable
 fun TracingScreen(
     onFinished: (correct: Int, total: Int) -> Unit,
+    onExit: () -> Unit = {},
     viewModel: TracingViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -76,19 +81,13 @@ fun TracingScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        GameTopBar(current = state.questionNumber, total = state.total, onExit = onExit)
+
         Text("✏️ Tracing Garden", style = MaterialTheme.typography.headlineMedium)
 
         if (state.noContent) {
-            Text("No letters to trace yet. Try another phase in Settings.", textAlign = TextAlign.Center)
+            Text("No letters to trace yet.", textAlign = TextAlign.Center)
             return@Column
-        }
-
-        if (state.total > 0) {
-            LinearProgressIndicator(
-                progress = { state.questionNumber.toFloat() / state.total },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text("${state.questionNumber} of ${state.total}")
         }
 
         Text(
@@ -164,6 +163,9 @@ private fun TracingCanvas(
             .sizeIn(maxWidth = 360.dp, maxHeight = 360.dp)
             .fillMaxWidth()
             .aspectRatio(1f)
+            // A white writing card with a soft blue border, like a page in a workbook.
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(28.dp))
+            .border(3.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(28.dp))
             .onSizeChanged { canvasSize = it }
             .semantics { contentDescription = "Drawing area. Trace the letter $letter with your finger." }
             .pointerInput(locked, key) {

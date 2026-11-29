@@ -33,14 +33,12 @@ class FakeWordRepository(
 
     override fun observeGraphemes(): Flow<List<Grapheme>> = graphemesFlow.asStateFlow()
 
-    override suspend fun graphemesUpToPhase(phase: Int): List<Grapheme> =
-        graphemesList.filter { it.phase <= phase }
+    override suspend fun allGraphemes(): List<Grapheme> = graphemesList
 
     override suspend fun wordsStartingWith(letter: String): List<Word> =
         wordsList.filter { it.firstLetter == letter }
 
-    override suspend fun wordsUpToPhase(phase: Int): List<Word> =
-        wordsList.filter { it.phase <= phase }
+    override suspend fun allWords(): List<Word> = wordsList
 
     override fun observeDownloadedWordCount(): Flow<Int> = downloadedWordCount.asStateFlow()
 
@@ -100,10 +98,6 @@ class FakeSettingsRepository(
     private val state = MutableStateFlow(initialSettings)
 
     override val settings: Flow<AppSettings> = state.asStateFlow()
-
-    override suspend fun setPhase(phase: Int) {
-        state.update { it.copy(phase = phase) }
-    }
 
     override suspend fun setSoundEnabled(enabled: Boolean) {
         state.update { it.copy(soundEnabled = enabled) }

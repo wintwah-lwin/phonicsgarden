@@ -74,7 +74,7 @@ class TracingViewModel @Inject constructor(
         _state.update { it.copy(reducedMotion = settings.reducedMotion) }
 
         val boxes = progressRepository.masteryBoxes()
-        val traceable = wordRepository.graphemesUpToPhase(settings.phase)
+        val traceable = wordRepository.allGraphemes()
             .filter { LetterShapes.hasShape(it.letter) }
         val ordered = SoundSelection.narrow(traceable, chosen)
             .shuffled()

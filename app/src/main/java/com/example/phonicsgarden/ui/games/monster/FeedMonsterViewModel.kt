@@ -67,8 +67,8 @@ class FeedMonsterViewModel @Inject constructor(
         soundEnabled = settings.soundEnabled
         _state.update { it.copy(reducedMotion = settings.reducedMotion) }
 
-        val graphemes = wordRepository.graphemesUpToPhase(settings.phase)
-        val words = wordRepository.wordsUpToPhase(settings.phase)
+        val graphemes = wordRepository.allGraphemes()
+        val words = wordRepository.allWords()
         val boxes = progressRepository.masteryBoxes()
 
         // Least-known sounds first; one challenge per distinct sound (c and k share "kuh").

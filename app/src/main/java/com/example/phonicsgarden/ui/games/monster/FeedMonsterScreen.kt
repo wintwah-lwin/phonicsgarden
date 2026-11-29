@@ -3,6 +3,7 @@ package com.example.phonicsgarden.ui.games.monster
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -52,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.phonicsgarden.ui.components.GameTopBar
 import com.example.phonicsgarden.ui.games.Feedback
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -59,6 +62,7 @@ import kotlin.math.roundToInt
 @Composable
 fun FeedMonsterScreen(
     onFinished: (correct: Int, total: Int) -> Unit,
+    onExit: () -> Unit = {},
     viewModel: FeedMonsterViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -81,19 +85,13 @@ fun FeedMonsterScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        GameTopBar(current = state.questionNumber, total = state.total, onExit = onExit)
+
         Text("👾 Feed the Monster", style = MaterialTheme.typography.headlineMedium)
 
         if (state.noContent) {
-            Text("No words to play with yet. Try another phase in Settings.", textAlign = TextAlign.Center)
+            Text("No words to play with yet.", textAlign = TextAlign.Center)
             return@Column
-        }
-
-        if (state.total > 0) {
-            LinearProgressIndicator(
-                progress = { state.questionNumber.toFloat() / state.total },
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text("${state.questionNumber} of ${state.total}")
         }
 
         OutlinedButton(onClick = viewModel::replayPrompt) {
@@ -178,7 +176,9 @@ private fun PictureCard(
 
     Surface(
         shape = RoundedCornerShape(24.dp),
-        tonalElevation = 4.dp,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(3.dp, Color(0xFFFFC83D)),
+        tonalElevation = 0.dp,
         shadowElevation = if (dragging) 12.dp else 4.dp,
         modifier = Modifier
             .size(width = 100.dp, height = 120.dp)

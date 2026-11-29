@@ -68,7 +68,7 @@ class BubblePopViewModel @Inject constructor(
         val settings = settingsRepository.settings.first()
         soundEnabled = settings.soundEnabled
         _state.update { it.copy(reducedMotion = settings.reducedMotion) }
-        val unlocked = wordRepository.graphemesUpToPhase(settings.phase)
+        val unlocked = wordRepository.allGraphemes()
         val wanted = SoundSelection.narrow(unlocked, chosen)
         // Wrong answers come from the chosen sounds too, so practice stays focused.
         pool = SoundSelection.optionPool(wanted, unlocked)

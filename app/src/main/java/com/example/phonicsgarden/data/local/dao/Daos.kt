@@ -19,9 +19,6 @@ interface GraphemeDao {
     @Query("SELECT * FROM graphemes ORDER BY id")
     suspend fun getAll(): List<Grapheme>
 
-    @Query("SELECT * FROM graphemes WHERE phase <= :phase ORDER BY id")
-    suspend fun getUpToPhase(phase: Int): List<Grapheme>
-
     @Query("SELECT COUNT(*) FROM graphemes")
     suspend fun count(): Int
 
@@ -34,8 +31,8 @@ interface WordDao {
     @Query("SELECT * FROM words WHERE firstLetter = :letter")
     suspend fun byFirstLetter(letter: String): List<Word>
 
-    @Query("SELECT * FROM words WHERE phase <= :phase")
-    suspend fun upToPhase(phase: Int): List<Word>
+    @Query("SELECT * FROM words")
+    suspend fun getAll(): List<Word>
 
     @Query("SELECT COUNT(*) FROM words WHERE source = :source")
     fun observeCountBySource(source: String): Flow<Int>

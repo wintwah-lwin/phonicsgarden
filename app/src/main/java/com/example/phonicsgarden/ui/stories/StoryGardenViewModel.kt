@@ -22,16 +22,13 @@ import javax.inject.Inject
 data class WordPosition(val sentence: Int, val word: Int)
 
 data class StoryGardenState(
-    /** Stories the grown-up has unlocked (by the phase in Settings). */
-    val stories: List<PhonicsStory> = SeedStories.stories.filter { it.phase <= 1 },
+    val stories: List<PhonicsStory> = SeedStories.stories,
     val selectedStory: PhonicsStory = SeedStories.stories.first(),
     val highlight: WordPosition? = null,
     /** The sentence currently being read aloud, if any. */
     val readingSentence: Int? = null,
     /** True while "Read me the story" is playing. */
     val readingAll: Boolean = false,
-    /** How many stories are still locked, so the screen can say more will come. */
-    val lockedCount: Int = 0,
     val soundEnabled: Boolean = true
 ) {
     val isReading: Boolean get() = readingSentence != null || readingAll
@@ -51,16 +48,7 @@ class StoryGardenViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val settings = settingsRepository.settings.first()
-            val unlocked = SeedStories.stories.filter { it.phase <= settings.phase }
-                .ifEmpty { listOf(SeedStories.stories.first()) }
-            _state.update {
-                it.copy(
-                    stories = unlocked,
-                    selectedStory = unlocked.first(),
-                    lockedCount = SeedStories.stories.size - unlocked.size,
-                    soundEnabled = settings.soundEnabled
-                )
-            }
+            _state.update { it.copy(soundEnabled = settings.soundEnabled) }
         }
     }
 

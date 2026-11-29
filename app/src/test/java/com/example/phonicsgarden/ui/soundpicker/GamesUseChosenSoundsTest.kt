@@ -1,7 +1,6 @@
 package com.example.phonicsgarden.ui.soundpicker
 
 import androidx.lifecycle.SavedStateHandle
-import com.example.phonicsgarden.data.repository.AppSettings
 import com.example.phonicsgarden.engine.ChallengeGenerator
 import com.example.phonicsgarden.engine.SoundSelection
 import com.example.phonicsgarden.engine.WordChallengeGenerator
@@ -31,7 +30,7 @@ class GamesUseChosenSoundsTest {
 
     private val words = FakeWordRepository()
     private val progress = FakeProgressRepository()
-    private val settings = FakeSettingsRepository(AppSettings(phase = 3))
+    private val settings = FakeSettingsRepository()
     private fun handle(letters: String) = SavedStateHandle(mapOf(SoundSelection.ARG_LETTERS to letters))
 
     @Test
