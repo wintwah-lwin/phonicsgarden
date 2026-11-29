@@ -32,6 +32,7 @@ class FlashcardsContentTest {
     private var wentNext = false
     private var wentBack = false
     private var exited = false
+    private var stepped = 0
 
     private fun show(state: FlashcardsState) {
         composeRule.setContent {
@@ -42,7 +43,8 @@ class FlashcardsContentTest {
                     onPlayWord = { played = true },
                     onNext = { wentNext = true },
                     onPrevious = { wentBack = true },
-                    onExit = { exited = true }
+                    onExit = { exited = true },
+                    onStep = { stepped = it }
                 )
             }
         }
@@ -86,5 +88,15 @@ class FlashcardsContentTest {
         show(showing.copy(cardNumber = 1, canGoBack = false))
 
         composeRule.onNodeWithText("‹ Back").assertIsNotEnabled()
+    }
+
+    @Test
+    fun hasABlendingSlider_withStepButtons() {
+        show(showing)
+
+        composeRule.onNodeWithContentDescription("Blending slider for the word ship. Slide to say each sound.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Forward one").performClick()
+
+        assertEquals(1, stepped)
     }
 }

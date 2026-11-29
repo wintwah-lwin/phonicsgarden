@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.engine.FlashcardWord
 import com.example.phonicsgarden.engine.FlashcardWords
+import com.example.phonicsgarden.engine.SliderTrack
 import com.example.phonicsgarden.util.Speaker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -29,6 +30,10 @@ data class FlashcardsState(
     val activeUnit: Int = -1,
     /** True while the whole word is being said. */
     val wordPlaying: Boolean = false,
+    /** Where the blending slider handle is, from 0 (left) to 1 (right). */
+    val sliderFraction: Float = 0f,
+    /** The tile under the handle, or -1 before the handle has been used on this card. */
+    val slideIndex: Int = -1,
     val reducedMotion: Boolean = false
 )
 
@@ -57,6 +62,13 @@ class FlashcardsViewModel @Inject constructor(
     private var scrolledOut = 0
     private var soundEnabled = true
     private var tileJob: Job? = null
+
+    /** One equal stretch of slider for each sound tile of the card on screen. */
+    private var track = SliderTrack(emptyList())
+
+    /** Tiles the handle has gone over since it was last at the start; all of them means the word is blended. */
+    private val visited = mutableSetOf<Int>()
+    private var blendJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -99,8 +111,13 @@ class FlashcardsViewModel @Inject constructor(
 
     private fun showCurrent() {
         tileJob?.cancel()
+        blendJob?.cancel()
+        track = SliderTrack(List(history[position].soundCount) { 1f })
+        visited.clear()
         _state.update {
             it.copy(
+                sliderFraction = 0f,
+                slideIndex = -1,
                 word = history[position],
                 cardNumber = scrolledOut + position + 1,
                 canGoBack = position > 0,
@@ -119,6 +136,60 @@ class FlashcardsViewModel @Inject constructor(
         tileJob = viewModelScope.launch {
             delay(TILE_MS)
             _state.update { if (it.activeUnit == index) it.copy(activeUnit = -1) else it }
+        }
+    }
+
+    /**
+     * The child drags the slider handle along the word. Each tile it reaches says its sound, so
+     * sliding steadily blends h... o... p... When the handle is let go at the end after passing
+     * every tile, the whole word is said.
+     */
+    fun onSlide(fraction: Float) {
+        val f = fraction.coerceIn(0f, 1f)
+        val index = track.indexAt(f)
+        if (index < 0) return
+        slideTo(index, f)
+    }
+
+    /** The back and forward buttons: one tile at a time, for anyone who cannot drag. */
+    fun onStep(delta: Int) {
+        val count = _state.value.word?.soundCount ?: return
+        val index = (_state.value.slideIndex + delta).coerceIn(0, count - 1)
+        slideTo(index, track.centerOf(index))
+        onSlideFinished()
+    }
+
+    /** The handle was let go. At the end of a full slide, the blended word is said. */
+    fun onSlideFinished() {
+        val state = _state.value
+        val word = state.word ?: return
+        if (state.slideIndex == word.soundCount - 1 && visited.size == word.soundCount) {
+            visited.clear()
+            blendJob?.cancel()
+            // A short pause after the last sound, then the sounds come together as the word.
+            blendJob = viewModelScope.launch {
+                delay(BLEND_PAUSE_MS)
+                if (_state.value.word == word) playWord()
+            }
+        }
+    }
+
+    private fun slideTo(index: Int, fraction: Float) {
+        blendJob?.cancel()
+        val previous = _state.value.slideIndex
+        val restarting = index == 0 && previous > 0 // back at the start: begin again
+        if (restarting) visited.clear()
+        if (restarting || previous < 0) {
+            visited.add(index)
+        } else {
+            // A fast finger can skip a tile between two touch events, so count the ones in between.
+            for (i in minOf(index, previous)..maxOf(index, previous)) visited.add(i)
+        }
+
+        _state.update { it.copy(sliderFraction = fraction, slideIndex = index, wordPlaying = false) }
+        if (index != previous) {
+            val unit = _state.value.word?.units?.getOrNull(index) ?: return
+            if (soundEnabled) speaker.speak(unit.spoken)
         }
     }
 
@@ -142,6 +213,7 @@ class FlashcardsViewModel @Inject constructor(
     companion object {
         private const val TILE_MS = 700L
         private const val WORD_MS = 1200L
+        const val BLEND_PAUSE_MS = 500L
         private const val MAX_HISTORY = 50
     }
 }

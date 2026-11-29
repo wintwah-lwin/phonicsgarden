@@ -1,13 +1,15 @@
 package com.example.phonicsgarden.ui.stories
 
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.phonicsgarden.data.local.PhonicsStory
 import com.example.phonicsgarden.data.local.SeedStories
 import com.example.phonicsgarden.ui.theme.PhonicsGardenTheme
 import org.junit.Assert.assertEquals
@@ -23,21 +25,29 @@ class StoryGardenContentTest {
     val composeRule = createComposeRule()
 
     private val stories = SeedStories.stories.filter { it.phase == 1 }
-    private var tapped: Pair<WordPosition, String>? = null
-    private var readSentence: Int? = null
+    private var tapped: Int? = null
+    private var selected: PhonicsStory? = null
+    private var stepped: Int? = null
     private var readStory = false
     private var stopped = false
+    private var restarted = false
+    private var toggled = false
 
-    private fun show(state: StoryGardenState = StoryGardenState(stories = stories, selectedStory = stories.first())) {
+    private fun show(
+        state: StoryGardenState = StoryGardenState(stories = stories, selectedStory = stories.first(), reducedMotion = true)
+    ) {
         composeRule.setContent {
             PhonicsGardenTheme {
                 StoryGardenContent(
                     state = state,
-                    onSelectStory = {},
-                    onWordTapped = { position, word -> tapped = position to word },
-                    onReadSentence = { readSentence = it },
+                    onSelectStory = { selected = it },
+                    onWordTapped = { tapped = it },
+                    onSlide = {},
+                    onStep = { stepped = it },
+                    onRestart = { restarted = true },
                     onReadStory = { readStory = true },
                     onStop = { stopped = true },
+                    onToggleSpeak = { toggled = true },
                     onBack = {}
                 )
             }
@@ -45,33 +55,44 @@ class StoryGardenContentTest {
     }
 
     @Test
-    fun showsTheStoryTitleAndItsWords() {
+    fun showsTheStoryAsOnePage_withAllItsWords() {
         show()
 
         composeRule.onAllNodesWithText("Pat and the Cat", substring = true)[0].assertIsDisplayed()
         composeRule.onAllNodesWithContentDescription("Word Pat")[0].assertIsDisplayed()
+        composeRule.onAllNodesWithContentDescription("Word mat.")[0].assertIsDisplayed()
     }
 
     @Test
-    fun tappingAWord_reportsItsPosition() {
+    fun tappingAWord_reportsItsPositionInTheStory() {
         show()
 
-        composeRule.onAllNodesWithContentDescription("Word Pat")[0].performClick()
+        composeRule.onAllNodesWithContentDescription("Word sat")[0].performClick()
 
-        assertEquals(WordPosition(0, 0), tapped?.first)
-        assertEquals("Pat", tapped?.second)
+        assertEquals(1, tapped)
     }
 
     @Test
-    fun readButtonStartsTheStory_andBecomesStopWhileReading() {
+    fun hasASlider_withStepButtons() {
         show()
-        composeRule.onNodeWithText("▶ Read me the story").performClick()
+
+        composeRule.onNodeWithContentDescription("Story slider. Slide to move along the words.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Forward one").performClick()
+        assertEquals(1, stepped)
+        composeRule.onNodeWithContentDescription("Back one").performClick()
+        assertEquals(-1, stepped)
+    }
+
+    @Test
+    fun readToMeBecomesStopWhileReading() {
+        show()
+        composeRule.onNodeWithText("🎧 Read to me").performClick()
         assertTrue(readStory)
     }
 
     @Test
-    fun whileReading_stopIsShownAndWorks() {
-        show(StoryGardenState(stories = stories, selectedStory = stories.first(), readingAll = true))
+    fun whileReading_showsStop() {
+        show(StoryGardenState(stories = stories, selectedStory = stories.first(), readingAll = true, reducedMotion = true))
 
         composeRule.onNodeWithText("⏹ Stop").performClick()
 
@@ -79,12 +100,21 @@ class StoryGardenContentTest {
     }
 
     @Test
-    fun listenButtonReadsThatSentence() {
+    fun wordsToggle_andRestart_work() {
         show()
 
-        composeRule.onAllNodesWithText("🔊 Listen")[1].performScrollTo().performClick()
+        composeRule.onNodeWithText("🔇 Words: off").performClick()
+        composeRule.onNodeWithText("↺").performClick()
 
-        assertEquals(1, readSentence)
+        assertTrue(toggled && restarted)
     }
 
+    @Test
+    fun choosingAnotherStory_isReported() {
+        show()
+
+        composeRule.onNodeWithText("${stories.last().emoji} ${stories.last().title}").performClick()
+
+        assertEquals(stories.last(), selected)
+    }
 }

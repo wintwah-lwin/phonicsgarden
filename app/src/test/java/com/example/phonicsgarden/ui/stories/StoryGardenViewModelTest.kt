@@ -2,7 +2,7 @@ package com.example.phonicsgarden.ui.stories
 
 import com.example.phonicsgarden.data.local.SeedStories
 import com.example.phonicsgarden.data.repository.AppSettings
-import com.example.phonicsgarden.engine.ReadAlong
+import com.example.phonicsgarden.engine.StoryText
 import com.example.phonicsgarden.testutil.FakeSettingsRepository
 import com.example.phonicsgarden.testutil.MainDispatcherRule
 import com.example.phonicsgarden.util.Speaker
@@ -12,7 +12,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -35,14 +34,19 @@ class StoryGardenViewModelTest {
     private fun viewModel(sound: Boolean = true) =
         StoryGardenViewModel(FakeSettingsRepository(AppSettings(soundEnabled = sound)), speaker)
 
+    private val firstStory = SeedStories.stories.first() // "Pat sat on a mat." and more
+    private val wordCount = StoryText.words(firstStory.sentences).size
+
     @Test
-    fun everyStoryIsAvailableFromTheStart() = runTest {
+    fun everyStoryIsAvailableFromTheStart_atTheFirstWord() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
 
         val state = vm.state.value
         assertEquals(SeedStories.stories, state.stories)
-        assertEquals(state.stories.first(), state.selectedStory)
+        assertEquals(firstStory, state.selectedStory)
+        assertEquals(0, state.current)
+        assertEquals(0f, state.fraction, 0f)
     }
 
     @Test
@@ -55,63 +59,117 @@ class StoryGardenViewModelTest {
     }
 
     @Test
-    fun tappingAWord_speaksOnlyTheWord_andHighlightsOnlyThatPosition() = runTest {
+    fun slidingAlongTheStory_movesThroughTheWords_silentlyByDefault() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
 
-        vm.onWordTapped(WordPosition(0, 1), "sat")
+        vm.onSlide(0.5f)
+        val middle = vm.state.value.current
+        vm.onSlide(1f)
+
+        assertTrue(middle in 1 until wordCount - 1)
+        assertEquals(wordCount - 1, vm.state.value.current)
+        assertEquals(1f, vm.state.value.fraction, 0f)
+        assertTrue(speaker.spoken.isEmpty()) // the child reads; nothing is said
+    }
+
+    @Test
+    fun withWordsOn_eachNewWordIsSaidOnce_withoutPunctuation() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.toggleSpeakWhileSliding()
+
+        vm.onSlide(0f)          // still on the first word, nothing new
+        vm.onSlide(0.02f)
+        vm.onSlide(0.99f)       // the last word, "mat."
+
+        assertFalse(speaker.spoken.any { it.contains('.') })
+        assertEquals("mat", speaker.spoken.last())
+        assertTrue(speaker.spoken.zipWithNext().all { (a, b) -> a != b }) // no word said twice in a row
+    }
+
+    @Test
+    fun theStepButtons_moveOneWord_andStayInsideTheStory() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.onStep(-1)
+        assertEquals(0, vm.state.value.current)
+
+        vm.onStep(1)
+        vm.onStep(1)
+        assertEquals(2, vm.state.value.current)
+
+        repeat(wordCount + 5) { vm.onStep(1) }
+        assertEquals(wordCount - 1, vm.state.value.current)
+    }
+
+    @Test
+    fun tappingAWord_saysIt_andMovesTheHandleThere() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.onWordTapped(1) // "sat"
 
         assertEquals(listOf("sat"), speaker.spoken)
-        assertEquals(WordPosition(0, 1), vm.state.value.highlight)
-        // The same word elsewhere in the story is not highlighted.
-        assertTrue(vm.state.value.highlight != WordPosition(1, 1))
+        assertEquals(1, vm.state.value.current)
+        val tapped = vm.state.value.fraction
+        vm.onSlide(tapped)
+        assertEquals(1, vm.state.value.current) // the handle really is on that word
     }
 
     @Test
-    fun tappedWordHighlight_clearsAfterAMoment() = runTest {
+    fun tappingTheWordWithAFullStop_saysItWithoutThePunctuation() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
 
-        vm.onWordTapped(WordPosition(0, 0), "Pat")
-        advanceTimeBy(StoryGardenViewModel.TAP_HIGHLIGHT_MS + 1)
+        vm.onWordTapped(4) // "mat."
 
-        assertNull(vm.state.value.highlight)
+        assertEquals(listOf("mat"), speaker.spoken)
     }
 
     @Test
-    fun punctuationOnlyToken_isIgnored() = runTest {
+    fun tappingAWordThatDoesNotExist_doesNothing() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
 
-        vm.onWordTapped(WordPosition(0, 0), "!!")
+        vm.onWordTapped(999)
 
         assertTrue(speaker.spoken.isEmpty())
-        assertNull(vm.state.value.highlight)
+        assertEquals(0, vm.state.value.current)
     }
 
     @Test
-    fun readSentence_speaksItWhole_andHighlightsEachWordInOrder() = runTest {
+    fun choosingAnotherStory_startsItFromTheBeginning() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
-        val sentence = vm.state.value.selectedStory.sentences[0]
-        val durations = ReadAlong.durations(sentence)
+        vm.onSlide(0.9f)
+        val other = SeedStories.stories.last()
 
-        vm.readSentence(0)
-        assertEquals(listOf(sentence), speaker.spoken)
-        assertEquals(0, vm.state.value.readingSentence)
-        assertEquals(WordPosition(0, 0), vm.state.value.highlight)
+        vm.selectStory(other)
 
-        advanceTimeBy(durations[0] + 1)
-        assertEquals(WordPosition(0, 1), vm.state.value.highlight)
-
-        advanceUntilIdle()
-        assertNull(vm.state.value.highlight)
-        assertNull(vm.state.value.readingSentence)
-        assertFalse(vm.state.value.isReading)
+        assertEquals(other, vm.state.value.selectedStory)
+        assertEquals(0, vm.state.value.current)
+        assertEquals(0f, vm.state.value.fraction, 0f)
+        val lastWord = StoryText.words(other.sentences).size - 1
+        vm.onSlide(1f)
+        assertEquals(lastWord, vm.state.value.current) // the slider follows the new story
     }
 
     @Test
-    fun readStory_readsEverySentenceInOrder_thenStops() = runTest {
+    fun restart_goesBackToTheFirstWord() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onSlide(0.8f)
+
+        vm.restart()
+
+        assertEquals(0, vm.state.value.current)
+        assertEquals(0f, vm.state.value.fraction, 0f)
+    }
+
+    @Test
+    fun readToMe_readsEverySentence_andSlidesTheHandleToTheEnd() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
 
@@ -119,45 +177,63 @@ class StoryGardenViewModelTest {
         assertTrue(vm.state.value.readingAll)
         advanceUntilIdle()
 
-        assertEquals(vm.state.value.selectedStory.sentences, speaker.spoken)
-        assertFalse(vm.state.value.isReading)
+        assertEquals(firstStory.sentences, speaker.spoken)
+        assertEquals(wordCount - 1, vm.state.value.current)
+        assertFalse(vm.state.value.readingAll)
     }
 
     @Test
-    fun stopReading_silencesTheVoice_andClearsTheHighlight() = runTest {
+    fun readToMe_movesTheHandleWordByWord() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.readStory()
+        advanceTimeBy(1)
+        val first = vm.state.value.current
+        advanceTimeBy(2_000)
+
+        assertTrue(vm.state.value.current > first)
+        assertTrue(vm.state.value.readingAll)
+    }
+
+    @Test
+    fun slidingWhileBeingRead_stopsTheReading_theChildIsInCharge() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
         vm.readStory()
+        advanceTimeBy(500)
+
+        vm.onSlide(0.1f)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.readingAll)
+        assertTrue(speaker.stops > 0)
+        assertEquals(vm.state.value.current, StoryText.track(StoryText.words(firstStory.sentences)).indexAt(0.1f))
+    }
+
+    @Test
+    fun stopButton_silencesTheVoice() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.readStory()
+        advanceTimeBy(300)
 
         vm.stopReading()
-        advanceUntilIdle()
 
+        assertFalse(vm.state.value.readingAll)
         assertTrue(speaker.stops > 0)
-        assertFalse(vm.state.value.isReading)
-        assertNull(vm.state.value.highlight)
-        assertEquals(1, speaker.spoken.size) // nothing more was read after stopping
     }
 
     @Test
-    fun choosingAnotherStory_stopsReading() = runTest {
-        val vm = viewModel()
-        advanceUntilIdle()
-        vm.readStory()
-
-        vm.selectStory(vm.state.value.stories.last())
-
-        assertFalse(vm.state.value.isReading)
-        assertEquals(vm.state.value.stories.last(), vm.state.value.selectedStory)
-    }
-
-    @Test
-    fun withSoundOff_nothingIsSpoken_butTheHighlightStillMoves() = runTest {
+    fun whenSoundIsOffInSettings_nothingIsSaid_butTheHandleStillMoves() = runTest {
         val vm = viewModel(sound = false)
         advanceUntilIdle()
 
-        vm.readSentence(0)
+        vm.onWordTapped(2)
+        vm.readStory()
+        advanceUntilIdle()
 
         assertTrue(speaker.spoken.isEmpty())
-        assertEquals(WordPosition(0, 0), vm.state.value.highlight)
+        assertEquals(wordCount - 1, vm.state.value.current)
     }
 }

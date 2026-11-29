@@ -1,35 +1,31 @@
 package com.example.phonicsgarden.ui.stories
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +39,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.phonicsgarden.data.local.PhonicsStory
-import com.example.phonicsgarden.engine.ReadAlong
+import com.example.phonicsgarden.engine.StoryText
+import com.example.phonicsgarden.ui.components.BlendSlider
+import com.example.phonicsgarden.ui.components.ChunkyCard
+
+private val Gold = Color(0xFFFFC83D)
+private val ReadOrange = Color(0xFFE8731A)
+private val Ink = Color(0xFF3B3355)
 
 @Composable
 fun StoryGardenScreen(
@@ -56,9 +58,12 @@ fun StoryGardenScreen(
         state = state,
         onSelectStory = viewModel::selectStory,
         onWordTapped = viewModel::onWordTapped,
-        onReadSentence = viewModel::readSentence,
+        onSlide = viewModel::onSlide,
+        onStep = viewModel::onStep,
+        onRestart = viewModel::restart,
         onReadStory = viewModel::readStory,
         onStop = viewModel::stopReading,
+        onToggleSpeak = viewModel::toggleSpeakWhileSliding,
         onBack = {
             viewModel.stopReading()
             onBack()
@@ -66,23 +71,38 @@ fun StoryGardenScreen(
     )
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * A storybook page with a blending slider underneath. Words the handle has passed turn orange,
+ * and the word under the handle is lit up, so a child can see where they are and slide along at
+ * their own pace while they say and blend each word.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun StoryGardenContent(
     state: StoryGardenState,
     onSelectStory: (PhonicsStory) -> Unit,
-    onWordTapped: (WordPosition, String) -> Unit,
-    onReadSentence: (Int) -> Unit,
+    onWordTapped: (Int) -> Unit,
+    onSlide: (Float) -> Unit,
+    onStep: (Int) -> Unit,
+    onRestart: () -> Unit,
     onReadStory: () -> Unit,
     onStop: () -> Unit,
+    onToggleSpeak: () -> Unit,
     onBack: () -> Unit
 ) {
+    val story = state.selectedStory
+    val words = remember(story.id) { StoryText.words(story.sentences) }
+    val weights = remember(story.id) { words.map(StoryText::weightOf) }
+    val requesters = remember(story.id) { List(words.size) { BringIntoViewRequester() } }
+
+    // Keep the word under the handle on screen when the page is longer than the screen.
+    LaunchedEffect(story.id, state.current) { requesters.getOrNull(state.current)?.bringIntoView() }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -95,12 +115,6 @@ fun StoryGardenContent(
             }
         }
 
-        Text(
-            "Tap any word to hear it, or let me read to you! 🎧",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
         // Story selector
         Row(
             modifier = Modifier
@@ -108,139 +122,99 @@ fun StoryGardenContent(
                 .horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            state.stories.forEach { story ->
+            state.stories.forEach { item ->
                 FilterChip(
-                    selected = state.selectedStory.id == story.id,
-                    onClick = { onSelectStory(story) },
-                    label = { Text("${story.emoji} ${story.title}") }
+                    selected = story.id == item.id,
+                    onClick = { onSelectStory(item) },
+                    label = { Text("${item.emoji} ${item.title}") }
                 )
             }
         }
 
-        val story = state.selectedStory
-        Card(
-            shape = RoundedCornerShape(28.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
-            modifier = Modifier.fillMaxWidth()
+        // The page: one story, one run of words, like a book.
+        ChunkyCard(
+            borderColor = Gold,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = 20.dp
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                    ) {
-                        Text(story.emoji, fontSize = 32.sp)
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column {
-                        Text(story.title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(story.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-
-                // One big button reads the whole story; it turns into Stop while reading.
-                if (state.isReading) {
-                    OutlinedButton(
-                        onClick = onStop,
-                        shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 52.dp)
-                    ) {
-                        Text("⏹ Stop", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    Button(
-                        onClick = onReadStory,
-                        shape = RoundedCornerShape(20.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .defaultMinSize(minHeight = 52.dp)
-                    ) {
-                        Text("▶ Read me the story", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                story.sentences.forEachIndexed { sentenceIndex, sentence ->
-                    val beingRead = state.readingSentence == sentenceIndex
-                    Card(
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (beingRead) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
+                Text(
+                    "${story.emoji} ${story.title}",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    words.forEachIndexed { index, word ->
+                        val isCurrent = index == state.current
+                        val isRead = index < state.current
+                        Text(
+                            text = word.text,
+                            fontSize = 30.sp,
+                            lineHeight = 38.sp,
+                            fontWeight = if (isCurrent) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            color = if (isRead) ReadOrange else Ink,
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            story.pictures.getOrNull(sentenceIndex)?.let { picture ->
-                                // Decorative: it helps sighted pre-readers, and TalkBack skips it.
-                                Text(
-                                    picture,
-                                    fontSize = 40.sp,
-                                    modifier = Modifier.clearAndSetSemantics { }
-                                )
-                            }
-
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                ReadAlong.words(sentence).forEachIndexed { wordIndex, rawWord ->
-                                    val position = WordPosition(sentenceIndex, wordIndex)
-                                    val isHighlighted = state.highlight == position
-                                    val chipBg = if (isHighlighted) Color(0xFFFFF176) else MaterialTheme.colorScheme.surface
-                                    val textColor = if (isHighlighted) Color(0xFF1B5E20) else MaterialTheme.colorScheme.onSurface
-
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(chipBg)
-                                            .clickable { onWordTapped(position, rawWord) }
-                                            .padding(horizontal = 10.dp, vertical = 6.dp)
-                                            .semantics { contentDescription = "Word $rawWord" }
-                                    ) {
-                                        Text(
-                                            text = rawWord,
-                                            fontSize = 24.sp,
-                                            fontWeight = if (isHighlighted) FontWeight.Bold else FontWeight.Medium,
-                                            color = textColor
-                                        )
-                                    }
-                                }
-                            }
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                OutlinedButton(
-                                    onClick = { onReadSentence(sentenceIndex) },
-                                    shape = RoundedCornerShape(16.dp)
-                                ) {
-                                    Text("🔊 Listen", fontSize = 14.sp)
-                                }
+                                .bringIntoViewRequester(requesters[index])
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(if (isCurrent) Gold.copy(alpha = 0.55f) else Color.Transparent)
+                                .clickable { onWordTapped(index) }
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
+                                .semantics { contentDescription = "Word ${word.text}" }
+                        )
+                        // A little picture at the end of each sentence helps early readers follow along.
+                        if (word.endsSentence) {
+                            story.pictures.getOrNull(word.sentence)?.let { picture ->
+                                Text(picture, fontSize = 30.sp, modifier = Modifier.clearAndSetSemantics { })
                             }
                         }
                     }
                 }
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+
+        // Slide along the story while reading aloud.
+        Text(
+            "Slide along the words and blend each one! ➜",
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
+        BlendSlider(
+            weights = weights,
+            fraction = state.fraction,
+            current = state.current,
+            onFractionChange = onSlide,
+            onStep = onStep,
+            animate = !state.reducedMotion,
+            description = "Story slider. Slide to move along the words."
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (state.readingAll) {
+                Button(onClick = onStop, modifier = Modifier.weight(1f)) { Text("⏹ Stop", fontSize = 16.sp) }
+            } else {
+                Button(onClick = onReadStory, modifier = Modifier.weight(1f)) { Text("🎧 Read to me", fontSize = 16.sp) }
+            }
+            FilterChip(
+                selected = state.speakWhileSliding,
+                onClick = onToggleSpeak,
+                label = { Text(if (state.speakWhileSliding) "🔊 Words: on" else "🔇 Words: off", fontSize = 14.sp) }
+            )
+            OutlinedButton(onClick = onRestart) { Text("↺", fontSize = 18.sp) }
+        }
     }
 }

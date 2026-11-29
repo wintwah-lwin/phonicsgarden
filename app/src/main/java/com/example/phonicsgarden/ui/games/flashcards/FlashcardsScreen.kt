@@ -47,6 +47,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.phonicsgarden.engine.FlashcardWord
 import com.example.phonicsgarden.engine.SoundUnit
+import com.example.phonicsgarden.ui.components.BlendSlider
 import com.example.phonicsgarden.ui.components.ChunkyCard
 import com.example.phonicsgarden.ui.components.RoundIconButton
 import com.example.phonicsgarden.ui.components.StatPill
@@ -70,7 +71,10 @@ fun FlashcardsScreen(
         onPlayWord = viewModel::playWord,
         onNext = viewModel::next,
         onPrevious = viewModel::previous,
-        onExit = onExit
+        onExit = onExit,
+        onSlide = viewModel::onSlide,
+        onSlideFinished = viewModel::onSlideFinished,
+        onStep = viewModel::onStep
     )
 }
 
@@ -82,7 +86,10 @@ fun FlashcardsContent(
     onPlayWord: () -> Unit,
     onNext: () -> Unit,
     onPrevious: () -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    onSlide: (Float) -> Unit = {},
+    onSlideFinished: () -> Unit = {},
+    onStep: (Int) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -122,9 +129,25 @@ fun FlashcardsContent(
             }
         }
 
+        // Slide the handle along the word: each sound plays as it is reached, then the whole word.
         Text(
-            "Tap a letter to hear its sound",
+            "Slide to blend the sounds ➜",
             style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center
+        )
+        BlendSlider(
+            weights = List(word.soundCount) { 1f },
+            fraction = state.sliderFraction,
+            current = state.slideIndex,
+            onFractionChange = onSlide,
+            onFractionChangeFinished = onSlideFinished,
+            onStep = onStep,
+            animate = !state.reducedMotion,
+            description = "Blending slider for the word ${word.text}. Slide to say each sound."
+        )
+        Text(
+            "Or tap a letter to hear just its sound",
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center
         )
 
@@ -192,7 +215,7 @@ private fun Flashcard(word: FlashcardWord, state: FlashcardsState, onTapSound: (
                 SoundTile(
                     unit = unit,
                     fontSize = tileFontSize(word.soundCount, unit),
-                    active = state.activeUnit == index || state.wordPlaying,
+                    active = state.activeUnit == index || state.wordPlaying || state.slideIndex == index,
                     animate = !state.reducedMotion,
                     onClick = { onTapSound(index) },
                     modifier = Modifier.weight(1f)

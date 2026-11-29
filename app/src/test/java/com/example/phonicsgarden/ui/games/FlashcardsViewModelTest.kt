@@ -149,4 +149,113 @@ class FlashcardsViewModelTest {
         assertEquals(first, vm.state.value.word)
         assertEquals(1, vm.state.value.cardNumber)
     }
+
+    private fun threeSoundCard(vm: FlashcardsViewModel): com.example.phonicsgarden.engine.FlashcardWord {
+        // Move on until a card with exactly three sounds is showing, so the slider maths is easy to follow.
+        repeat(200) { if (vm.state.value.word!!.soundCount != 3) vm.next() }
+        return vm.state.value.word!!
+    }
+
+    @Test
+    fun slidingAcrossTheCard_saysEachSoundInOrder_thenTheWholeWord() = runTest {
+        val vm = viewModel(setOf(FlashcardLevel.SHORT))
+        advanceUntilIdle()
+        val word = threeSoundCard(vm)
+        speaker.spokenTexts.clear()
+
+        vm.onSlide(0.1f)
+        vm.onSlide(0.2f) // same tile: no repeat
+        vm.onSlide(0.5f)
+        vm.onSlide(0.9f)
+        vm.onSlideFinished()
+        advanceUntilIdle()
+
+        assertEquals(word.units.map { it.spoken } + word.text, speaker.spokenTexts)
+        assertEquals(2, vm.state.value.slideIndex)
+    }
+
+    @Test
+    fun aFastFingerThatSkipsATile_stillBlendsTheWord() = runTest {
+        val vm = viewModel(setOf(FlashcardLevel.SHORT))
+        advanceUntilIdle()
+        val word = threeSoundCard(vm)
+        speaker.spokenTexts.clear()
+
+        vm.onSlide(0.05f)
+        vm.onSlide(0.95f) // jumped over the middle tile
+        vm.onSlideFinished()
+        advanceUntilIdle()
+
+        assertEquals(word.text, speaker.spokenTexts.last())
+    }
+
+    @Test
+    fun jumpingStraightToTheEnd_doesNotSayTheWord() = runTest {
+        val vm = viewModel(setOf(FlashcardLevel.SHORT))
+        advanceUntilIdle()
+        val word = threeSoundCard(vm)
+        speaker.spokenTexts.clear()
+
+        vm.onSlide(0.95f)
+        vm.onSlideFinished()
+        advanceUntilIdle()
+
+        assertEquals(listOf(word.units.last().spoken), speaker.spokenTexts)
+    }
+
+    @Test
+    fun letGoInTheMiddle_doesNotSayTheWord() = runTest {
+        val vm = viewModel(setOf(FlashcardLevel.SHORT))
+        advanceUntilIdle()
+        val word = threeSoundCard(vm)
+        speaker.spokenTexts.clear()
+
+        vm.onSlide(0.1f)
+        vm.onSlide(0.5f)
+        vm.onSlideFinished()
+        advanceUntilIdle()
+
+        assertFalse(word.text in speaker.spokenTexts)
+    }
+
+    @Test
+    fun slidingBackToTheStart_beginsTheBlendAgain() = runTest {
+        val vm = viewModel(setOf(FlashcardLevel.SHORT))
+        advanceUntilIdle()
+        val word = threeSoundCard(vm)
+
+        vm.onSlide(0.1f); vm.onSlide(0.5f); vm.onSlide(0.9f)
+        vm.onSlide(0.1f) // back to the start without letting go
+        vm.onSlideFinished()
+        advanceUntilIdle()
+
+        assertFalse(word.text in speaker.spokenTexts)
+    }
+
+    @Test
+    fun stepButtons_moveOneTileAtATime_andBlendAtTheEnd() = runTest {
+        val vm = viewModel(setOf(FlashcardLevel.SHORT))
+        advanceUntilIdle()
+        val word = threeSoundCard(vm)
+        speaker.spokenTexts.clear()
+
+        repeat(3) { vm.onStep(1) }
+        advanceUntilIdle()
+
+        assertEquals(word.units.map { it.spoken } + word.text, speaker.spokenTexts)
+        vm.onStep(-1)
+        assertEquals(1, vm.state.value.slideIndex)
+    }
+
+    @Test
+    fun aNewCard_putsTheHandleBackAtTheStart() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onSlide(0.9f)
+
+        vm.next()
+
+        assertEquals(0f, vm.state.value.sliderFraction, 0f)
+        assertEquals(-1, vm.state.value.slideIndex)
+    }
 }
