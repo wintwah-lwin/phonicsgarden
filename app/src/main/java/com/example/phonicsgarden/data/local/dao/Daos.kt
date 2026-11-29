@@ -4,11 +4,12 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.example.phonicsgarden.data.local.entity.Attempt
+import com.example.phonicsgarden.data.local.entity.DailyActivity
 import com.example.phonicsgarden.data.local.entity.Grapheme
 import com.example.phonicsgarden.data.local.entity.Mastery
 import com.example.phonicsgarden.data.local.entity.Word
-import com.example.phonicsgarden.engine.DailyStat
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -57,20 +58,6 @@ interface AttemptDao {
     @Query("SELECT COUNT(*) FROM attempts WHERE correct = 1")
     fun observeCorrect(): Flow<Int>
 
-    /** Answers per local calendar day since [since] (epoch millis), oldest first. */
-    @Query(
-        """
-        SELECT date(timestamp / 1000, 'unixepoch', 'localtime') AS day,
-               COUNT(*) AS total,
-               SUM(correct) AS correct
-        FROM attempts
-        WHERE timestamp >= :since
-        GROUP BY day
-        ORDER BY day
-        """
-    )
-    fun observeDailyStats(since: Long): Flow<List<DailyStat>>
-
     @Query("DELETE FROM attempts")
     suspend fun deleteAll()
 }
@@ -90,5 +77,40 @@ interface MasteryDao {
     suspend fun upsert(mastery: Mastery)
 
     @Query("DELETE FROM mastery")
+    suspend fun deleteAll()
+}
+
+@Dao
+interface DailyActivityDao {
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfMissing(row: DailyActivity)
+
+    @Query(
+        """
+        UPDATE daily_activity
+        SET answers = answers + :answers,
+            correct = correct + :correct,
+            explored = explored + :explored,
+            playMillis = playMillis + :playMillis
+        WHERE day = :day AND game = :game
+        """
+    )
+    suspend fun addTo(day: String, game: String, answers: Int, correct: Int, explored: Int, playMillis: Long)
+
+    /**
+     * Adds to one day's row for one game, creating it first if needed. Insert-then-update rather
+     * than an SQL upsert, because older Android versions ship an SQLite without ON CONFLICT DO UPDATE.
+     */
+    @Transaction
+    suspend fun add(day: String, game: String, answers: Int, correct: Int, explored: Int, playMillis: Long) {
+        insertIfMissing(DailyActivity(day, game, 0, 0, 0, 0L))
+        addTo(day, game, answers, correct, explored, playMillis)
+    }
+
+    /** Every row from [sinceDay] (inclusive, ISO date) on, oldest first. */
+    @Query("SELECT * FROM daily_activity WHERE day >= :sinceDay ORDER BY day, game")
+    fun observeSince(sinceDay: String): Flow<List<DailyActivity>>
+
+    @Query("DELETE FROM daily_activity")
     suspend fun deleteAll()
 }

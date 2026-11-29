@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.local.SeedData
 import com.example.phonicsgarden.data.local.entity.Grapheme
+import com.example.phonicsgarden.data.repository.ActivityRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.engine.Soundboard
 import com.example.phonicsgarden.engine.SoundboardSection
@@ -31,7 +32,8 @@ data class SoundboardState(
 @HiltViewModel
 class SoundboardViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
-    private val speaker: Speaker
+    private val speaker: Speaker,
+    private val activityRepository: ActivityRepository
 ) : ViewModel() {
 
     // The sounds are built into the app, so the board never has to wait for the database.
@@ -50,6 +52,7 @@ class SoundboardViewModel @Inject constructor(
 
     fun onTap(sound: Grapheme) {
         if (_state.value.soundEnabled) speaker.speak(sound.spokenSound)
+        viewModelScope.launch { activityRepository.record(GAME_NAME, explored = 1) }
         activeJob?.cancel()
         _state.update { it.copy(active = sound.letter) }
         activeJob = viewModelScope.launch {
@@ -59,6 +62,7 @@ class SoundboardViewModel @Inject constructor(
     }
 
     companion object {
+        const val GAME_NAME = "soundboard"
         private const val LIGHT_MS = 600L
     }
 }

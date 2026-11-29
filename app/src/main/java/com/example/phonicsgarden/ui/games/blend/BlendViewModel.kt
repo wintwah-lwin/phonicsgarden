@@ -3,6 +3,7 @@ package com.example.phonicsgarden.ui.games.blend
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.phonicsgarden.data.repository.ActivityRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.engine.BlendChallenge
 import com.example.phonicsgarden.engine.BlendChallengeGenerator
@@ -51,6 +52,7 @@ class BlendViewModel @Inject constructor(
     private val generator: BlendChallengeGenerator,
     private val speaker: Speaker,
     private val effects: SoundEffects,
+    private val activityRepository: ActivityRepository,
     savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -126,7 +128,12 @@ class BlendViewModel @Inject constructor(
         val challenge = current.challenge ?: return
         if (current.locked) return
 
-        if (challenge.isCorrect(word)) {
+        val right = challenge.isCorrect(word)
+        // Counted in the day's history only; the letter-mastery boxes are not touched.
+        viewModelScope.launch {
+            activityRepository.record(GAME_NAME, answers = 1, correct = if (right) 1 else 0)
+        }
+        if (right) {
             soundsJob?.cancel()
             playEffect(SoundEffect.CHOMP)
             _state.update {

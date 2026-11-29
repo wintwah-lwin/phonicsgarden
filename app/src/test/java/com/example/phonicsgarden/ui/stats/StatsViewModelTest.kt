@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.stats
 
+import com.example.phonicsgarden.testutil.FakeActivityRepository
 import com.example.phonicsgarden.testutil.FakeProgressRepository
 import com.example.phonicsgarden.testutil.FakeWordRepository
 import com.example.phonicsgarden.testutil.MainDispatcherRule
@@ -10,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatsViewModelTest {
@@ -26,7 +28,7 @@ class StatsViewModelTest {
         fakeProgressRepo.recordAttempt(graphemeId = 1L, game = "bubble_pop", correct = true)
         fakeProgressRepo.recordAttempt(graphemeId = 2L, game = "bubble_pop", correct = false)
 
-        val viewModel = StatsViewModel(fakeWordRepo, fakeProgressRepo)
+        val viewModel = StatsViewModel(fakeWordRepo, fakeProgressRepo, FakeActivityRepository()) { LocalDate.of(2026, 11, 27) }
 
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.state.collect {}

@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.phonicsgarden.engine.FlashcardLevel
 import com.example.phonicsgarden.engine.FlashcardWords
 import com.example.phonicsgarden.testutil.FakeSettingsRepository
+import com.example.phonicsgarden.testutil.FakeActivityRepository
 import com.example.phonicsgarden.testutil.FakeTtsSpeaker
 import com.example.phonicsgarden.testutil.MainDispatcherRule
 import com.example.phonicsgarden.ui.games.flashcards.ARG_LEVELS
@@ -25,10 +26,12 @@ class FlashcardsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val speaker = FakeTtsSpeaker()
+    private val activity = FakeActivityRepository()
 
     private fun viewModel(levels: Set<FlashcardLevel>? = null) = FlashcardsViewModel(
         FakeSettingsRepository(),
         speaker,
+        activity,
         SavedStateHandle(if (levels == null) emptyMap() else mapOf(ARG_LEVELS to FlashcardWords.encode(levels)))
     )
 
@@ -257,5 +260,23 @@ class FlashcardsViewModelTest {
 
         assertEquals(0f, vm.state.value.sliderFraction, 0f)
         assertEquals(-1, vm.state.value.slideIndex)
+    }
+
+    @Test
+    fun tappingASound_andPlayingTheWord_areCountedAsExplored_notAsAnswers() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        vm.onTapSound(0)
+        vm.playWord()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(
+                listOf<Any>(FlashcardsViewModel.GAME_NAME, 0, 0, 1),
+                listOf<Any>(FlashcardsViewModel.GAME_NAME, 0, 0, 1)
+            ),
+            activity.recorded
+        )
     }
 }

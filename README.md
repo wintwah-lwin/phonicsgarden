@@ -1,54 +1,111 @@
-# Phonics Garden
+# Phonics Garden 
 
-An Android educational app that helps early learners (ages 3-6) practise letter sounds through short
-minigames. Each sound a child masters grows a flower in their garden.
+An Android app that helps children aged about 3–6 learn letter sounds. Short games, a soundboard,
+word flashcards and read-along stories, wrapped in a calm sky-and-garden theme. Every sound a child
+masters grows a flower.
 
-Built for CP3406 / CP5307 Assessment 3 using Kotlin, Jetpack Compose and Material 3.
+Built for **CP3406 / CP5307 Assignment 3** with Kotlin, Jetpack Compose and Material 3.
 
-## Current features
-- **Garden landing page** showing progress as flowers, with shortcuts to the games
-- **Bubble Pop**: hear a sound (text-to-speech, en-AU) and pop the matching letter as bubbles drift slowly upwards. With "Reduce motion" or a screen reader on, the bubbles hold still in a grid instead
-- **Feed the Monster**: hear a sound, then drag (or tap) the picture that starts with it onto the monster
-- **Tracing Garden**: trace lowercase letters in the correct stroke order; a flower blooms when done
-- **Sound effects:** a bubble pop, monster chomp, flower bloom and round-complete fanfare (SoundPool). Wrong answers get a soft, quiet boop, never a buzzer, and the parent's Sound setting mutes both voice and effects
-- **Daily play time (parent-set):** off, 10, 15, 20 or 30 minutes. Play time is counted only while a game is on screen, never in the background. At the limit the games rest until tomorrow with a calm message. There is no timer in front of the child, and a round is never cut off halfway.
-- **What we store screen:** shows live counts of what is kept on the device, what leaves it, and what is never done, with a confirmed "Delete all progress" button (one database transaction)
-- **Recorded phoneme audio:** 26 high-quality pure phoneme audio recordings (`res/raw/a.mp3` .. `z.mp3`) pre-loaded with `SoundPool` for crystal-clear, low-latency pronunciation without schwa sounds
-- **Progress screen**: per-sound mastery and overall accuracy (protected by Parent Gate)
-- **Settings**: phonics phase, sound on/off, reduce motion (saved with DataStore, protected by Parent Gate)
-- **Parent Gate**: adult verification math challenge to protect adult settings and statistics; it re-locks as soon as the adult leaves those screens
-- Spaced-repetition (Leitner boxes) decides which sounds appear more often
-- **Online word packs:** new words and pictures are downloaded from `content/word_pack.json` in this repo (Retrofit + kotlinx.serialization), validated on the device, and cached in Room. Works offline using the bundled words.
-- **Progress screen:** a "last 7 days" chart and a "practise next" list, from a per-day SQL query (no streaks or targets)
+[![CI](https://github.com/wintwah-lwin/phonicsgarden/actions/workflows/ci.yml/badge.svg)](https://github.com/wintwah-lwin/phonicsgarden/actions/workflows/ci.yml)
 
-## Planned
-- Custom user-uploaded word packs
+## What's in the app
+
+| Tab | What the child (or grown-up) does |
+|---|---|
+| **Garden** | The home page: flowers show progress, and five games are one tap away. Before each game the child picks which sounds to practise (letters, digraphs such as *sh*, or long vowels) and whether play is a 10-question round or **Endless**. |
+| **Learn** | Not games, so nothing is scored: a **Soundboard** of all 39 sounds, **Flashcards** with levels (short CVC words up to long-vowel words), and **Story Garden** read-alongs. |
+| **Progress**  | For grown-ups: accuracy, which sounds to practise next, a **7 / 30 day history**, and a breakdown by activity. |
+| **Settings**  | Phonics phase, sound, Reduce motion, daily play limit, word-pack download, and a "What we store" privacy screen with a confirmed delete. |
+
+**Games:** Bubble Pop (hear a sound, pop the letter), Feed the Monster (hear a sound, feed the matching
+picture), Tracing Garden (trace letters in stroke order), Sound It Out (hear *p… i… n*, pick the
+picture) and Sound Match (see a letter, pick the sound).
+
+**Blending slider:** flashcards and stories have a slider so a child can *physically* move along a word,
+hearing each sound as the handle passes it, then the whole word when it reaches the end.
+
+## Navigation
+
+One `NavHost`, three nested graphs, type-safe `@Serializable` routes (Navigation 2.8):
+
+```
+GardenGraph  (start: Landing)
+ ├─ Landing → SoundPicker(game) → BubblePop | FeedMonster | Tracing | SoundItOut | SoundMatch → RoundComplete
+LearnGraph   (start: Learn)
+ ├─ Learn → FlashcardSetup → Flashcards      Learn → StoryGarden
+ParentGraph  (start: Stats, behind the parent gate)
+ └─ Stats · Settings → Privacy
+```
+
+- The **bottom bar** switches between graphs and keeps each tab's back stack (`saveState` / `restoreState`).
+- All moves go through `AppNavigator` (`ui/navigation/`), so the back-stack rules live in one place:
+  starting a game *replaces* the sound picker, finishing a round *replaces* the game with the result,
+  and Back never lands inside a finished game.
+- Screens never see the `NavController`; they get plain callbacks, which keeps them previewable and testable.
+- Screen changes are short fades only, so nothing slides or zooms for children who use Reduce motion.
 
 ## Architecture
+
 ```
-Compose Screen -> ViewModel (StateFlow) -> Repository -> Room / Retrofit
+Compose screen ─► ViewModel (StateFlow) ─► Repository ─► Room · DataStore · Retrofit
 ```
-- `engine/`: plain Kotlin game logic (ChallengeGenerator, WordChallengeGenerator, MasteryScheduler, TraceValidator, LetterShapes, BubbleField, ParentGateValidator)
-- `util/`: `Speaker` (TextToSpeech) and `SoundEffects` (SoundPool) interfaces with Android implementations, swapped for fakes in tests
-- `data/`: Room entities, DAOs and migrations (schema v2), Retrofit word pack API, repositories
-- `di/`: Hilt modules
-- `ui/`: Compose screens, ViewModels and type-safe navigation
+
+- `engine/`: plain Kotlin game logic with no Android imports (challenge generators, mastery scheduling,
+  trace validation, slider tracking, activity trends). Most unit tests live here.
+- `data/`: Room entities, DAOs and migrations, Retrofit API, repositories (interfaces + implementations).
+- `di/`: Hilt modules bind repository interfaces, so ViewModels are tested with fakes.
+- `ui/`: Compose screens with state hoisted into stateless `*Content` composables (UI-testable without Hilt).
+- `util/`: `Speaker` (text-to-speech / recorded phonemes) and `SoundEffects` (SoundPool) behind interfaces.
+
+### Data (Room, schema v3)
+
+| Table | Holds |
+|---|---|
+| `graphemes`, `words` | Teaching content (seeded, and extended by downloaded word packs) |
+| `attempts` | Each answer a child gave |
+| `mastery` | Leitner box per sound, which decides what appears more often |
+| `daily_activity` | **Per-day history**: answers, correct, sounds heard and time played, per activity |
+
+Migrations are in `data/local/Migrations.kt` and tested against the exported schemas in `app/schemas/`.
+`1→2` rebuilt the word table; `2→3` added `daily_activity` and rolled existing attempts up into it.
+Deleting progress clears all of it in one transaction.
+
+### Internet API
+
+Word packs are a JSON file in this repository (`content/word_pack.json`) fetched with **Retrofit +
+kotlinx.serialization**. Each word is validated on the device (plain lowercase letters, a taught first
+letter, a short emoji picture) before it is stored in Room. The app works fully offline with its bundled
+words. Nothing about the child is ever sent.
 
 ## Ethics and privacy by design
-- No accounts, no ads, no analytics, no tracking
-- All progress stored on the device only (backups disabled)
-- Network is used only to download a public word list from this repository; nothing about the child is ever sent
-- Gentle feedback (no buzzers, timers, streaks or guilt mechanics)
-- Natural session endings with break prompts
-- Downloaded content is never trusted: each word is validated (plain lowercase letters, a taught first letter, a short emoji picture with no text) before it is stored, and the database will not accept a word without a picture
-- Games work by tap as well as drag (motor and screen-reader accessibility); reduce-motion setting respected
+
+- No accounts, ads, analytics or tracking; progress is stored on the device only (backups off)
+- Parent gate in front of Progress, Settings and Privacy; it re-locks as soon as the adult leaves
+- Gentle feedback: no buzzers, countdowns, streaks or guilt. A finished round always earns at least one star
+- A grown-up-set daily limit counts only time with a game on screen and ends play kindly, never mid-question
+- Reduce motion, tap alternatives to dragging, and TalkBack descriptions throughout
 
 ## Testing
-- **Model and ViewModel tests (JVM):** `./gradlew test`. Covers the game engine (challenge generation, mastery scheduling, trace validation, letter shapes, parent gate maths), seed data integrity, and every ViewModel using fake repositories and a fake `Speaker`.
-- **GUI tests (Compose UI, instrumented):** `./gradlew connectedDebugAndroidTest` with an emulator or device running. Covers the landing page, settings, parent gate dialog and round complete screens. Screens are written with state hoisting (`LandingContent`, `SettingsContent`) so they can be tested without Hilt.
 
-## Inspiration and credits
-- Game-hub concept inspired by Phonics & Stuff (https://phonicsandstuff.com/games). No assets or code copied.
-- Word packs are original content hosted in this repository (`content/word_pack.json`)
-- Sound effects are original, synthesized by `tools/generate_sounds.py` (no third-party audio)
+| What | Command | Covers |
+|---|---|---|
+| **Unit tests** (JVM) | `./gradlew testDebugUnitTest` | Game engine, every ViewModel with fake repositories, repository logic against a fake DAO, content validation |
+| **Coverage report** | `./gradlew createDebugUnitTestCoverageReport` | JaCoCo HTML in `app/build/reports/coverage/test/debug` |
+| **GUI + database tests** (emulator/device) | `./gradlew connectedDebugAndroidTest` | Compose UI tests for each screen, **Room migration test**, in-memory DAO tests, and the real navigation graph (`NavigationGraphTest`) |
+
+### Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request: unit tests with coverage, lint and a
+debug build (reports and the APK are kept as artifacts), then the emulator tests as a second job.
+
+## Build and run
+
+1. Open the project in Android Studio (JDK 17) and let Gradle sync.
+2. Run the `app` configuration on a device or emulator (API 26+). Text-to-speech needs a voice installed.
+3. To publish new words, edit `content/word_pack.json`, bump its `version`, and push to `main`.
+
+## Project history
+
+Developed in small commits on `main`; see the commit log for how each feature grew (sound picker,
+digraphs and long vowels, Sound It Out, Sound Match, flashcards, Learn tab, blending slider, per-day history).
 

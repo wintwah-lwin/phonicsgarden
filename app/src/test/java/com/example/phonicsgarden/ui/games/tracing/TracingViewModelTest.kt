@@ -196,7 +196,7 @@ class TracingViewModelTest {
 
     @Test
     fun noLettersWithGuides_showsNoContent() = runTest {
-        val noGuides = FakeWordRepository(graphemesList = listOf(Grapheme(99, "z", "zzz", 1)))
+        val noGuides = FakeWordRepository(graphemesList = listOf(Grapheme(99, "?", "unknown", 1)))
         val viewModel = createViewModel(noGuides)
         advanceUntilIdle()
 

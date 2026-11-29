@@ -3,8 +3,9 @@ package com.example.phonicsgarden.di
 import android.content.Context
 import androidx.room.Room
 import com.example.phonicsgarden.data.local.AppDatabase
-import com.example.phonicsgarden.data.local.MIGRATION_1_2
+import com.example.phonicsgarden.data.local.ALL_MIGRATIONS
 import com.example.phonicsgarden.data.local.dao.AttemptDao
+import com.example.phonicsgarden.data.local.dao.DailyActivityDao
 import com.example.phonicsgarden.data.local.dao.GraphemeDao
 import com.example.phonicsgarden.data.local.dao.MasteryDao
 import com.example.phonicsgarden.data.local.dao.WordDao
@@ -23,11 +24,12 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "phonics_garden.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(*ALL_MIGRATIONS)
             .build()
 
     @Provides fun provideGraphemeDao(db: AppDatabase): GraphemeDao = db.graphemeDao()
     @Provides fun provideWordDao(db: AppDatabase): WordDao = db.wordDao()
     @Provides fun provideAttemptDao(db: AppDatabase): AttemptDao = db.attemptDao()
     @Provides fun provideMasteryDao(db: AppDatabase): MasteryDao = db.masteryDao()
+    @Provides fun provideDailyActivityDao(db: AppDatabase): DailyActivityDao = db.dailyActivityDao()
 }

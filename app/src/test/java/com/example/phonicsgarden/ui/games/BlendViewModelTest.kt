@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.phonicsgarden.engine.BlendChallengeGenerator
 import com.example.phonicsgarden.engine.SoundSelection
 import com.example.phonicsgarden.testutil.FakeSettingsRepository
+import com.example.phonicsgarden.testutil.FakeActivityRepository
 import com.example.phonicsgarden.testutil.FakeSoundEffects
 import com.example.phonicsgarden.testutil.FakeTtsSpeaker
 import com.example.phonicsgarden.testutil.MainDispatcherRule
@@ -26,6 +27,7 @@ class BlendViewModelTest {
 
     private val speaker = FakeTtsSpeaker()
     private val effects = FakeSoundEffects()
+    private val activity = FakeActivityRepository()
 
     private fun viewModel(letters: String? = null, endless: Boolean = false): BlendViewModel {
         val args = buildMap<String, Any?> {
@@ -33,7 +35,7 @@ class BlendViewModelTest {
             if (endless) put(SoundSelection.ARG_ENDLESS, true)
         }
         return BlendViewModel(
-            FakeSettingsRepository(), BlendChallengeGenerator(), speaker, effects, SavedStateHandle(args)
+            FakeSettingsRepository(), BlendChallengeGenerator(), speaker, effects, activity, SavedStateHandle(args)
         )
     }
 
@@ -171,5 +173,24 @@ class BlendViewModelTest {
         advanceUntilIdle()
 
         assertEquals(vm.state.value.challenge!!.sounds, speaker.spokenTexts)
+    }
+
+    @Test
+    fun everyPick_goesInTheDaysHistory_withoutTouchingLetterMastery() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        val challenge = vm.state.value.challenge!!
+        val wrong = challenge.options.first { !challenge.isCorrect(it) }
+
+        vm.onPick(wrong)
+        vm.onPick(challenge.word)
+
+        assertEquals(
+            listOf(
+                listOf<Any>(BlendViewModel.GAME_NAME, 1, 0, 0),
+                listOf<Any>(BlendViewModel.GAME_NAME, 1, 1, 0)
+            ),
+            activity.recorded
+        )
     }
 }

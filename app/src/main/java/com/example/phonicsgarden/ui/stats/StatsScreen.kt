@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +31,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.phonicsgarden.engine.DayActivity
+import com.example.phonicsgarden.engine.ActivityTrend
+import com.example.phonicsgarden.engine.DaySummary
+import com.example.phonicsgarden.engine.GameSummary
 import com.example.phonicsgarden.engine.MasteryScheduler
 import java.time.format.TextStyle as DayTextStyle
 import java.util.Locale
@@ -42,12 +45,12 @@ fun StatsScreen(
     viewModel: StatsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    StatsContent(state = state, onLock = onLock)
+    StatsContent(state = state, onLock = onLock, onRangeSelected = viewModel::selectRange)
 }
 
 /** Stateless statistics UI (state hoisting), so it can be UI tested without a ViewModel. */
 @Composable
-fun StatsContent(state: StatsState, onLock: () -> Unit) {
+fun StatsContent(state: StatsState, onLock: () -> Unit, onRangeSelected: (Int) -> Unit = {}) {
     val accuracy = if (state.totalAttempts == 0) 0 else state.correctAttempts * 100 / state.totalAttempts
 
     LazyColumn(
@@ -76,9 +79,18 @@ fun StatsContent(state: StatsState, onLock: () -> Unit) {
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Last 7 days", style = MaterialTheme.typography.titleMedium)
-                WeeklyActivityChart(state.last7Days)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Over time", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    RangeChip("7 days", state.rangeDays == ActivityTrend.WEEK) { onRangeSelected(ActivityTrend.WEEK) }
+                    RangeChip("30 days", state.rangeDays == ActivityTrend.MONTH) { onRangeSelected(ActivityTrend.MONTH) }
+                }
+                ActivityChart(state.days)
+                Text(rangeSummary(state), style = MaterialTheme.typography.bodyMedium)
             }
+        }
+        if (state.games.isNotEmpty()) {
+            item { Text("By activity", style = MaterialTheme.typography.titleMedium) }
+            items(state.games) { game -> GameRow(game) }
         }
         if (state.practiceNext.isNotEmpty()) {
             item {
@@ -103,41 +115,94 @@ fun StatsContent(state: StatsState, onLock: () -> Unit) {
     }
 }
 
-/** Simple bar chart of answers per day. No streaks or targets, just a calm picture of practice. */
 @Composable
-fun WeeklyActivityChart(days: List<DayActivity>, modifier: Modifier = Modifier) {
-    val maxAnswers = (days.maxOfOrNull { it.answers } ?: 0).coerceAtLeast(1)
+private fun RangeChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(label) })
+}
+
+/** "12 answers, 8 sounds and words heard, 15 min played in the last 7 days". Never a target. */
+internal fun rangeSummary(state: StatsState): String {
+    val parts = buildList {
+        add("${state.answersInRange} answers")
+        add("${state.exploredInRange} sounds and words heard")
+        add("${state.minutesInRange} min played")
+    }
+    return parts.joinToString(", ") + " in the last ${state.rangeDays} days"
+}
+
+@Composable
+private fun GameRow(game: GameSummary) {
+    val parts = buildList {
+        if (game.answers > 0) add("${game.answers} answers, ${game.correct * 100 / game.answers}% correct")
+        if (game.explored > 0) add("${game.explored} sounds and words heard")
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Text(gameLabel(game.game), style = MaterialTheme.typography.titleSmall)
+        Text(parts.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** The name a grown-up knows each activity by. Unknown names (from a later version) show as stored. */
+internal fun gameLabel(game: String): String = when (game) {
+    "bubble_pop" -> "Bubble Pop"
+    "feed_monster" -> "Feed the Monster"
+    "tracing" -> "Tracing"
+    "sound_match" -> "Sound Match"
+    "sound_it_out" -> "Sound It Out"
+    "flashcards" -> "Flashcards"
+    "soundboard" -> "Soundboard"
+    else -> game
+}
+
+/**
+ * Bar chart of answers and sounds heard per day. No streaks or targets, just a calm picture of
+ * practice. A week labels every day; a month labels every fifth so the labels stay readable.
+ */
+@Composable
+fun ActivityChart(days: List<DaySummary>, modifier: Modifier = Modifier) {
+    val activity = days.map { it.answers + it.explored }
+    val maxActivity = (activity.maxOrNull() ?: 0).coerceAtLeast(1)
+    val weekly = days.size <= ActivityTrend.WEEK
     val summary = days.joinToString(", ") {
-        "${it.date.dayOfWeek.getDisplayName(DayTextStyle.FULL, Locale.getDefault())}: ${it.answers}"
+        "${it.date.dayOfWeek.getDisplayName(DayTextStyle.FULL, Locale.getDefault())} ${it.date.dayOfMonth}: " +
+            "${it.answers + it.explored}"
     }
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(130.dp)
-            .clearAndSetSemantics { contentDescription = "Answers in the last 7 days. $summary" },
+            .clearAndSetSemantics {
+                contentDescription = "Answers and sounds heard in the last ${days.size} days. $summary"
+            },
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.Bottom
     ) {
-        days.forEach { day ->
+        days.forEachIndexed { index, day ->
+            val total = activity[index]
             Column(
                 modifier = Modifier.weight(1f),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Bottom
             ) {
                 Text(
-                    if (day.answers > 0) day.answers.toString() else "",
+                    if (weekly && total > 0) total.toString() else "",
                     style = MaterialTheme.typography.labelSmall
                 )
                 Box(
                     Modifier
-                        .fillMaxWidth(0.5f)
-                        .height((80f * day.answers / maxAnswers).coerceAtLeast(4f).dp)
+                        .fillMaxWidth(if (weekly) 0.5f else 0.7f)
+                        .height((80f * total / maxActivity).coerceAtLeast(4f).dp)
                         .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp))
                 )
                 Text(
-                    day.date.dayOfWeek.getDisplayName(DayTextStyle.NARROW, Locale.getDefault()),
-                    style = MaterialTheme.typography.labelMedium
+                    when {
+                        weekly -> day.date.dayOfWeek.getDisplayName(DayTextStyle.NARROW, Locale.getDefault())
+                        (days.size - 1 - index) % 5 == 0 -> day.date.dayOfMonth.toString()
+                        else -> ""
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1
                 )
             }
         }

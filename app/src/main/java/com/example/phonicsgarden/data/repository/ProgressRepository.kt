@@ -6,15 +6,11 @@ import com.example.phonicsgarden.data.local.dao.AttemptDao
 import com.example.phonicsgarden.data.local.dao.MasteryDao
 import com.example.phonicsgarden.data.local.entity.Attempt
 import com.example.phonicsgarden.data.local.entity.Mastery
-import com.example.phonicsgarden.engine.ActivityTimeline
-import com.example.phonicsgarden.engine.DayActivity
 import com.example.phonicsgarden.engine.MasteryScheduler
 import com.example.phonicsgarden.engine.MasteryState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
-import java.time.LocalDate
-import java.time.ZoneId
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -27,9 +23,6 @@ interface ProgressRepository {
     suspend fun recordAttempt(graphemeId: Long, game: String, correct: Boolean)
     fun observeAttemptSummary(): Flow<AttemptSummary>
 
-    /** Answers per day for the last 7 days (oldest first), including days with no practice. */
-    fun observeLastSevenDays(): Flow<List<DayActivity>>
-
     /** Erases every answer and sound level (the garden starts again). Settings are kept. */
     suspend fun deleteAllProgress()
 }
@@ -38,7 +31,8 @@ interface ProgressRepository {
 class ProgressRepositoryImpl @Inject constructor(
     private val database: AppDatabase,
     private val attemptDao: AttemptDao,
-    private val masteryDao: MasteryDao
+    private val masteryDao: MasteryDao,
+    private val activityRepository: ActivityRepository
 ) : ProgressRepository {
 
     override fun observeMasteryBoxes(): Flow<Map<Long, Int>> =
@@ -49,15 +43,19 @@ class ProgressRepositoryImpl @Inject constructor(
 
     override suspend fun recordAttempt(graphemeId: Long, game: String, correct: Boolean) {
         val now = System.currentTimeMillis()
-        attemptDao.insert(Attempt(graphemeId = graphemeId, game = game, correct = correct, timestamp = now))
+        // The answer, the sound's level and the day's history change together or not at all.
+        database.withTransaction {
+            attemptDao.insert(Attempt(graphemeId = graphemeId, game = game, correct = correct, timestamp = now))
 
-        val current = masteryDao.get(graphemeId)
-        val next = MasteryScheduler.next(
-            current = MasteryState(current?.box ?: 0, current?.nextReviewAt ?: 0L),
-            correct = correct,
-            now = now
-        )
-        masteryDao.upsert(Mastery(graphemeId, next.box, next.nextReviewAt))
+            val current = masteryDao.get(graphemeId)
+            val next = MasteryScheduler.next(
+                current = MasteryState(current?.box ?: 0, current?.nextReviewAt ?: 0L),
+                correct = correct,
+                now = now
+            )
+            masteryDao.upsert(Mastery(graphemeId, next.box, next.nextReviewAt))
+            activityRepository.record(game, answers = 1, correct = if (correct) 1 else 0)
+        }
     }
 
     override fun observeAttemptSummary(): Flow<AttemptSummary> =
@@ -70,12 +68,7 @@ class ProgressRepositoryImpl @Inject constructor(
         database.withTransaction {
             attemptDao.deleteAll()
             masteryDao.deleteAll()
+            activityRepository.deleteAll()
         }
-    }
-
-    override fun observeLastSevenDays(): Flow<List<DayActivity>> {
-        val today = LocalDate.now()
-        val since = today.minusDays(6).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        return attemptDao.observeDailyStats(since).map { ActivityTimeline.lastDays(it, today) }
     }
 }

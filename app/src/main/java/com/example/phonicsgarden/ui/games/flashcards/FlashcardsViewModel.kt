@@ -3,6 +3,7 @@ package com.example.phonicsgarden.ui.games.flashcards
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.phonicsgarden.data.repository.ActivityRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.engine.FlashcardWord
 import com.example.phonicsgarden.engine.FlashcardWords
@@ -46,6 +47,7 @@ data class FlashcardsState(
 class FlashcardsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val speaker: Speaker,
+    private val activityRepository: ActivityRepository,
     savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -131,6 +133,7 @@ class FlashcardsViewModel @Inject constructor(
     fun onTapSound(index: Int) {
         val unit = _state.value.word?.units?.getOrNull(index) ?: return
         if (soundEnabled) speaker.speak(unit.spoken)
+        countExplored()
         tileJob?.cancel()
         _state.update { it.copy(activeUnit = index, wordPlaying = false) }
         tileJob = viewModelScope.launch {
@@ -190,13 +193,20 @@ class FlashcardsViewModel @Inject constructor(
         if (index != previous) {
             val unit = _state.value.word?.units?.getOrNull(index) ?: return
             if (soundEnabled) speaker.speak(unit.spoken)
+            countExplored()
         }
+    }
+
+    /** One more sound or word listened to, for the day's history. Nothing is scored. */
+    private fun countExplored() {
+        viewModelScope.launch { activityRepository.record(GAME_NAME, explored = 1) }
     }
 
     /** Says the whole word. */
     fun playWord() {
         val word = _state.value.word ?: return
         if (soundEnabled) speaker.speak(word.text)
+        countExplored()
         tileJob?.cancel()
         _state.update { it.copy(activeUnit = -1, wordPlaying = true) }
         tileJob = viewModelScope.launch {
@@ -211,6 +221,7 @@ class FlashcardsViewModel @Inject constructor(
     }
 
     companion object {
+        const val GAME_NAME = "flashcards"
         private const val TILE_MS = 700L
         private const val WORD_MS = 1200L
         const val BLEND_PAUSE_MS = 500L

@@ -10,7 +10,11 @@ import com.example.phonicsgarden.data.repository.ProgressRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.data.repository.WordPackSyncResult
 import com.example.phonicsgarden.data.repository.WordRepository
-import com.example.phonicsgarden.engine.DayActivity
+import com.example.phonicsgarden.data.local.dao.DailyActivityDao
+import com.example.phonicsgarden.data.local.entity.DailyActivity
+import com.example.phonicsgarden.data.repository.ActivityRepository
+import com.example.phonicsgarden.engine.ActivityRecord
+import com.example.phonicsgarden.engine.ActivityTrend
 import com.example.phonicsgarden.util.SoundEffect
 import com.example.phonicsgarden.util.SoundEffects
 import com.example.phonicsgarden.util.Speaker
@@ -18,6 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 class FakeWordRepository(
@@ -71,14 +76,6 @@ class FakeProgressRepository : ProgressRepository {
         combine(totalAttempts, correctAttempts) { total, correct ->
             AttemptSummary(total, correct)
         }
-
-    private val lastSevenDays = MutableStateFlow<List<DayActivity>>(emptyList())
-
-    override fun observeLastSevenDays(): Flow<List<DayActivity>> = lastSevenDays.asStateFlow()
-
-    fun setLastSevenDays(days: List<DayActivity>) {
-        lastSevenDays.value = days
-    }
 
     fun setMasteryBox(graphemeId: Long, box: Int) {
         masteryMap.update { it + (graphemeId to box) }
@@ -151,5 +148,67 @@ class FakeTtsSpeaker : Speaker {
 
     override fun speak(text: String) {
         spokenTexts.add(text)
+    }
+}
+
+/** Keeps the history in memory. [record] and [recordPlayTime] note what each call added. */
+class FakeActivityRepository : ActivityRepository {
+    private val rows = MutableStateFlow<List<ActivityRecord>>(emptyList())
+
+    /** What each [record] call added: (game, answers, correct, explored). */
+    val recorded = mutableListOf<List<Any>>()
+    val playTimes = mutableListOf<Long>()
+
+    override suspend fun record(game: String, answers: Int, correct: Int, explored: Int) {
+        recorded.add(listOf(game, answers, correct, explored))
+    }
+
+    override suspend fun recordPlayTime(millis: Long) {
+        playTimes.add(millis)
+    }
+
+    /** Puts a ready-made history in place of whatever was there. */
+    fun setRecords(records: List<ActivityRecord>) {
+        rows.value = records
+    }
+
+    override fun observeLastDays(days: Int): Flow<List<ActivityRecord>> = rows.asStateFlow()
+
+    override suspend fun deleteAll() {
+        rows.value = emptyList()
+        recorded.clear()
+    }
+}
+
+/** The history table in memory, so the repository on top of it can be tested without Android. */
+class FakeDailyActivityDao : DailyActivityDao {
+    val table = MutableStateFlow<List<DailyActivity>>(emptyList())
+
+    override suspend fun insertIfMissing(row: DailyActivity) {
+        if (table.value.none { it.day == row.day && it.game == row.game }) table.update { it + row }
+    }
+
+    override suspend fun addTo(
+        day: String, game: String, answers: Int, correct: Int, explored: Int, playMillis: Long
+    ) {
+        table.update { rows ->
+            rows.map {
+                if (it.day == day && it.game == game) {
+                    it.copy(
+                        answers = it.answers + answers,
+                        correct = it.correct + correct,
+                        explored = it.explored + explored,
+                        playMillis = it.playMillis + playMillis
+                    )
+                } else it
+            }
+        }
+    }
+
+    override fun observeSince(sinceDay: String): Flow<List<DailyActivity>> =
+        table.map { rows -> rows.filter { it.day >= sinceDay }.sortedWith(compareBy({ it.day }, { it.game })) }
+
+    override suspend fun deleteAll() {
+        table.value = emptyList()
     }
 }

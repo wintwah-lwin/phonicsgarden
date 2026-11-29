@@ -21,6 +21,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Lets `createDebugUnitTestCoverageReport` produce a JaCoCo report from the unit tests.
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -36,6 +40,14 @@ android {
     buildFeatures {
         compose = true
     }
+    // The exported database schemas let the migration tests open an old version of the database.
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
@@ -62,6 +74,8 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    androidTestImplementation(libs.androidx.room.testing)
+    androidTestImplementation(libs.androidx.navigation.testing)
 
     // Networking
     implementation(libs.retrofit)

@@ -52,3 +52,25 @@ data class Mastery(
     val box: Int,
     val nextReviewAt: Long
 )
+
+/**
+ * What happened on one calendar day in one activity, added up. [day] is an ISO date in the
+ * device's time zone (2026-11-27). Answers and correct come from scored games, [explored] counts
+ * sounds and words the child listened to in unscored play (Soundboard, Flashcards). Time played
+ * is kept on the [GAME_ALL] row because a play session is not tied to one game.
+ * Stored only on the device.
+ */
+@Entity(tableName = "daily_activity", primaryKeys = ["day", "game"])
+data class DailyActivity(
+    val day: String,
+    val game: String,
+    val answers: Int,
+    val correct: Int,
+    val explored: Int,
+    val playMillis: Long
+) {
+    companion object {
+        /** The row that holds a day's total time played. */
+        const val GAME_ALL = "all"
+    }
+}

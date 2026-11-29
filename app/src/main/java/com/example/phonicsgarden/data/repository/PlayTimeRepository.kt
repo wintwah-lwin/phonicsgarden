@@ -23,7 +23,8 @@ private val Context.playTimeDataStore by preferencesDataStore(name = "play_time"
 
 @Singleton
 class PlayTimeRepositoryImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val activityRepository: ActivityRepository
 ) : PlayTimeRepository {
 
     private object Keys {
@@ -45,6 +46,8 @@ class PlayTimeRepositoryImpl @Inject constructor(
             prefs[Keys.DAY] = today
             prefs[Keys.MILLIS] = soFar + millis
         }
+        // Also kept in the per-day history, which (unlike the limit above) is never reset.
+        activityRepository.recordPlayTime(millis)
     }
 
     override suspend fun resetToday() {

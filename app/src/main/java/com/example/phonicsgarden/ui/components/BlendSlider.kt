@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.matchParentSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -84,6 +83,8 @@ fun BlendSlider(
                 .height(ThumbSize + 8.dp)
                 .padding(horizontal = ThumbSize / 2)
         ) {
+            // The bar's width, read straight from the BoxWithConstraints scope.
+            val trackWidth = maxWidth
             var dragging by remember { mutableStateOf(false) }
             val shown by animateFloatAsState(
                 targetValue = fraction.coerceIn(0f, 1f),
@@ -126,7 +127,7 @@ fun BlendSlider(
                 modifier = Modifier
                     .size(ThumbSize)
                     .align(Alignment.CenterStart)
-                    .offset(x = maxWidth * shown - ThumbSize / 2)
+                    .offset(x = trackWidth * shown - ThumbSize / 2)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text("|||", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
