@@ -37,4 +37,9 @@ class TtsSpeaker @Inject constructor(
             pending = text // play as soon as the engine is ready instead of dropping it
         }
     }
+
+    override fun stop() {
+        pending = null
+        if (ready) tts.stop()
+    }
 }

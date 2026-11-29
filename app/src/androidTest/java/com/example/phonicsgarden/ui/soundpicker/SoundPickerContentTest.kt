@@ -1,0 +1,100 @@
+package com.example.phonicsgarden.ui.soundpicker
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.phonicsgarden.data.local.SeedData
+import com.example.phonicsgarden.engine.SoundSelection
+import com.example.phonicsgarden.ui.theme.PhonicsGardenTheme
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class SoundPickerContentTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val phaseOne = SeedData.graphemes.filter { it.phase == 1 }
+    private val groups = SoundSelection.Group.entries.map { g ->
+        SoundGroup(g, phaseOne.filter { SoundSelection.groupOf(it) == g })
+    }
+
+    private var toggled = mutableListOf<String>()
+    private var groupToggled: SoundSelection.Group? = null
+    private var started = false
+    private var wentBack = false
+
+    private fun show(selected: Set<String> = phaseOne.map { it.letter }.toSet()) {
+        composeRule.setContent {
+            PhonicsGardenTheme {
+                SoundPickerContent(
+                    gameTitle = "Bubble Pop",
+                    state = SoundPickerState(groups = groups, selected = selected, loaded = true),
+                    onToggleSound = { toggled += it.letter },
+                    onToggleGroup = { groupToggled = it },
+                    onSelectAll = {},
+                    onClear = {},
+                    onStart = { started = true },
+                    onBack = { wentBack = true }
+                )
+            }
+        }
+    }
+
+    @Test
+    fun showsGroupsSoundsAndCount() {
+        show()
+
+        composeRule.onNodeWithText("Bubble Pop").assertIsDisplayed()
+        composeRule.onNodeWithText("Short vowels").assertIsDisplayed()
+        composeRule.onNodeWithText("Consonants").assertIsDisplayed()
+        composeRule.onNodeWithText("s").assertIsDisplayed()
+        composeRule.onNodeWithText("6 of 6 sounds chosen").assertIsDisplayed()
+    }
+
+    @Test
+    fun tappingASound_reportsIt() {
+        show()
+
+        composeRule.onNodeWithText("s").performClick()
+
+        assertEquals(listOf("s"), toggled)
+    }
+
+    @Test
+    fun tappingAllOnAGroup_reportsThatGroup() {
+        show(selected = emptySet())
+
+        composeRule.onAllNodesWithText("All")[0].performClick()
+
+        assertTrue(groupToggled != null)
+    }
+
+    @Test
+    fun startIsDisabledUntilAtLeastOneSoundIsPicked() {
+        show(selected = emptySet())
+
+        composeRule.onNodeWithText("Pick at least one sound").assertIsDisplayed()
+        composeRule.onNodeWithText("Let's play!").assertIsNotEnabled()
+    }
+
+    @Test
+    fun startAndBackButtonsWork() {
+        show()
+
+        composeRule.onNodeWithText("Let's play!").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("‹ Back").performClick()
+
+        assertTrue(started)
+        assertTrue(wentBack)
+    }
+}

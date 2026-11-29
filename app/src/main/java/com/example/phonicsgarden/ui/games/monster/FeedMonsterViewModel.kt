@@ -1,11 +1,13 @@
 package com.example.phonicsgarden.ui.games.monster
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.repository.ProgressRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.data.repository.WordRepository
 import com.example.phonicsgarden.engine.FeedChallenge
+import com.example.phonicsgarden.engine.SoundSelection
 import com.example.phonicsgarden.engine.WordChallengeGenerator
 import com.example.phonicsgarden.ui.games.Feedback
 import com.example.phonicsgarden.util.SoundEffect
@@ -40,8 +42,12 @@ class FeedMonsterViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val generator: WordChallengeGenerator,
     private val speaker: Speaker,
-    private val effects: SoundEffects
+    private val effects: SoundEffects,
+    savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
+
+    /** Sounds picked on the sound picker screen; empty means all unlocked sounds. */
+    private val chosen = SoundSelection.decode(savedStateHandle.get<String>(SoundSelection.ARG_LETTERS))
 
     private val _state = MutableStateFlow(FeedMonsterState())
     val state: StateFlow<FeedMonsterState> = _state.asStateFlow()
@@ -66,9 +72,13 @@ class FeedMonsterViewModel @Inject constructor(
         val boxes = progressRepository.masteryBoxes()
 
         // Least-known sounds first; one challenge per distinct sound (c and k share "kuh").
-        challenges = graphemes.shuffled()
+        // With three or more sounds chosen, the wrong pictures also come from the chosen sounds.
+        val focusedWords = if (chosen.size >= 3) words.filter { it.firstLetter in chosen } else words
+        challenges = SoundSelection.narrow(graphemes, chosen).shuffled()
             .sortedBy { boxes[it.id] ?: 0 }
-            .mapNotNull { generator.generate(it, graphemes, words) }
+            .mapNotNull {
+                generator.generate(it, graphemes, focusedWords) ?: generator.generate(it, graphemes, words)
+            }
             .distinctBy { it.prompt }
             .take(ROUND_LENGTH)
 

@@ -39,6 +39,7 @@ fun LandingScreen(
     onBubblePop: () -> Unit,
     onFeedMonster: () -> Unit,
     onTracing: () -> Unit,
+    onStoryGarden: () -> Unit = {},
     viewModel: LandingViewModel = hiltViewModel()
 ) {
     val garden by viewModel.garden.collectAsStateWithLifecycle()
@@ -48,7 +49,8 @@ fun LandingScreen(
         playTimeUp = playTimeUp,
         onBubblePop = onBubblePop,
         onFeedMonster = onFeedMonster,
-        onTracing = onTracing
+        onTracing = onTracing,
+        onStoryGarden = onStoryGarden
     )
 }
 
@@ -59,6 +61,7 @@ fun LandingContent(
     onBubblePop: () -> Unit,
     onFeedMonster: () -> Unit,
     onTracing: () -> Unit,
+    onStoryGarden: () -> Unit = {},
     playTimeUp: Boolean = false
 ) {
     Column(
@@ -111,6 +114,14 @@ fun LandingContent(
             badgeColor = Color(0xFFFFF8E1),
             enabled = playing,
             onClick = onTracing
+        )
+        GameTile(
+            emoji = "📖",
+            title = "Story Garden",
+            subtitle = "Read stories & tap words for audio",
+            badgeColor = Color(0xFFE8F5E9),
+            enabled = playing,
+            onClick = onStoryGarden
         )
     }
 }

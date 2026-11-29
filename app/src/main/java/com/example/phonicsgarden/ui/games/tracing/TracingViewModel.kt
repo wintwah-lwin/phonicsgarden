@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.games.tracing
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.local.entity.Grapheme
@@ -7,6 +8,7 @@ import com.example.phonicsgarden.data.repository.ProgressRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.data.repository.WordRepository
 import com.example.phonicsgarden.engine.LetterShapes
+import com.example.phonicsgarden.engine.SoundSelection
 import com.example.phonicsgarden.engine.TracePoint
 import com.example.phonicsgarden.engine.TraceValidator
 import com.example.phonicsgarden.ui.games.Feedback
@@ -46,8 +48,12 @@ class TracingViewModel @Inject constructor(
     private val progressRepository: ProgressRepository,
     private val settingsRepository: SettingsRepository,
     private val speaker: Speaker,
-    private val effects: SoundEffects
+    private val effects: SoundEffects,
+    savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
+
+    /** Sounds picked on the sound picker screen; empty means all unlocked sounds. */
+    private val chosen = SoundSelection.decode(savedStateHandle.get<String>(SoundSelection.ARG_LETTERS))
 
     private val _state = MutableStateFlow(TracingState())
     val state: StateFlow<TracingState> = _state.asStateFlow()
@@ -68,11 +74,12 @@ class TracingViewModel @Inject constructor(
         _state.update { it.copy(reducedMotion = settings.reducedMotion) }
 
         val boxes = progressRepository.masteryBoxes()
-        targets = wordRepository.graphemesUpToPhase(settings.phase)
+        val traceable = wordRepository.graphemesUpToPhase(settings.phase)
             .filter { LetterShapes.hasShape(it.letter) }
+        val ordered = SoundSelection.narrow(traceable, chosen)
             .shuffled()
             .sortedBy { boxes[it.id] ?: 0 }
-            .take(ROUND_LENGTH)
+        targets = if (chosen.isEmpty()) ordered.take(ROUND_LENGTH) else SoundSelection.fillRound(ordered, ROUND_LENGTH)
 
         if (targets.isEmpty()) {
             _state.update { it.copy(noContent = true) }

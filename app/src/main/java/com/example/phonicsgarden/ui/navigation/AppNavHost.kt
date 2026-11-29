@@ -38,7 +38,9 @@ import com.example.phonicsgarden.ui.games.tracing.TracingScreen
 import com.example.phonicsgarden.ui.landing.LandingScreen
 import com.example.phonicsgarden.ui.roundcomplete.RoundCompleteScreen
 import com.example.phonicsgarden.ui.settings.SettingsScreen
+import com.example.phonicsgarden.ui.soundpicker.SoundPickerScreen
 import com.example.phonicsgarden.ui.stats.StatsScreen
+import com.example.phonicsgarden.ui.stories.StoryGardenScreen
 
 private data class TopLevelItem(
     val label: String,
@@ -61,7 +63,8 @@ fun AppNavHost() {
     val playTimeViewModel: PlayTimeViewModel = hiltViewModel()
     val isGameScreen = destination?.hasRoute<BubblePop>() == true ||
         destination?.hasRoute<FeedMonster>() == true ||
-        destination?.hasRoute<Tracing>() == true
+        destination?.hasRoute<Tracing>() == true ||
+        destination?.hasRoute<StoryGarden>() == true
     val gameShowing by rememberUpdatedState(isGameScreen)
     LaunchedEffect(isGameScreen) { playTimeViewModel.onGameVisible(isGameScreen) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { playTimeViewModel.onGameVisible(false) }
@@ -137,10 +140,34 @@ fun AppNavHost() {
         ) {
             composable<Landing> {
                 LandingScreen(
-                    onBubblePop = { navController.navigate(BubblePop) },
-                    onFeedMonster = { navController.navigate(FeedMonster) },
-                    onTracing = { navController.navigate(Tracing) }
+                    onBubblePop = { navController.navigate(SoundPicker(GameKind.BUBBLE_POP)) },
+                    onFeedMonster = { navController.navigate(SoundPicker(GameKind.FEED_MONSTER)) },
+                    onTracing = { navController.navigate(SoundPicker(GameKind.TRACING)) },
+                    onStoryGarden = { navController.navigate(StoryGarden) }
                 )
+            }
+            composable<SoundPicker> { entry ->
+                val game = entry.toRoute<SoundPicker>().game
+                SoundPickerScreen(
+                    gameTitle = when (game) {
+                        GameKind.BUBBLE_POP -> "🫧 Bubble Pop"
+                        GameKind.FEED_MONSTER -> "👾 Feed the Monster"
+                        GameKind.TRACING -> "✏️ Tracing Garden"
+                    },
+                    onBack = { navController.popBackStack() },
+                    onStart = { letters ->
+                        val target: Any = when (game) {
+                            GameKind.BUBBLE_POP -> BubblePop(letters)
+                            GameKind.FEED_MONSTER -> FeedMonster(letters)
+                            GameKind.TRACING -> Tracing(letters)
+                        }
+                        // The picker is replaced by the game, so Back from a game returns to the garden.
+                        navController.navigate(target) { popUpTo<SoundPicker> { inclusive = true } }
+                    }
+                )
+            }
+            composable<StoryGarden> {
+                StoryGardenScreen(onBack = { navController.popBackStack() })
             }
             composable<BubblePop> {
                 BubblePopScreen(

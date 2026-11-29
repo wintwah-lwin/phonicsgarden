@@ -1,4 +1,4 @@
-# Phonics Garden 🌱🐝
+# Phonics Garden
 
 An Android educational app that helps early learners (ages 3-6) practise letter sounds through short
 minigames. Each sound a child masters grows a flower in their garden.
@@ -52,5 +52,3 @@ Compose Screen -> ViewModel (StateFlow) -> Repository -> Room / Retrofit
 - Word packs are original content hosted in this repository (`content/word_pack.json`)
 - Sound effects are original, synthesized by `tools/generate_sounds.py` (no third-party audio)
 
-## AI use declaration
-Add your Declaration of AI-Generated Material here and submit it with the assignment.

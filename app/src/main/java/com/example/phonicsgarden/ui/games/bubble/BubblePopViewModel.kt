@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.games.bubble
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.local.entity.Grapheme
@@ -8,6 +9,7 @@ import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.data.repository.WordRepository
 import com.example.phonicsgarden.engine.Challenge
 import com.example.phonicsgarden.engine.ChallengeGenerator
+import com.example.phonicsgarden.engine.SoundSelection
 import com.example.phonicsgarden.ui.games.Feedback
 import com.example.phonicsgarden.util.SoundEffect
 import com.example.phonicsgarden.util.SoundEffects
@@ -41,8 +43,12 @@ class BubblePopViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val generator: ChallengeGenerator,
     private val speaker: Speaker,
-    private val effects: SoundEffects
+    private val effects: SoundEffects,
+    savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
+
+    /** Sounds picked on the sound picker screen; empty means all unlocked sounds. */
+    private val chosen = SoundSelection.decode(savedStateHandle.get<String>(SoundSelection.ARG_LETTERS))
 
     private val _state = MutableStateFlow(BubblePopState())
     val state: StateFlow<BubblePopState> = _state.asStateFlow()
@@ -62,11 +68,15 @@ class BubblePopViewModel @Inject constructor(
         val settings = settingsRepository.settings.first()
         soundEnabled = settings.soundEnabled
         _state.update { it.copy(reducedMotion = settings.reducedMotion) }
-        pool = wordRepository.graphemesUpToPhase(settings.phase)
+        val unlocked = wordRepository.graphemesUpToPhase(settings.phase)
+        val wanted = SoundSelection.narrow(unlocked, chosen)
+        // Wrong answers come from the chosen sounds too, so practice stays focused.
+        pool = SoundSelection.optionPool(wanted, unlocked)
 
         // Sounds the child knows least come first (stable sort keeps the shuffle within a box).
         val boxes = progressRepository.masteryBoxes()
-        targets = pool.shuffled().sortedBy { boxes[it.id] ?: 0 }.take(ROUND_LENGTH)
+        val ordered = wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }
+        targets = if (chosen.isEmpty()) ordered.take(ROUND_LENGTH) else SoundSelection.fillRound(ordered, ROUND_LENGTH)
         if (targets.isEmpty()) return
         showChallenge()
     }
