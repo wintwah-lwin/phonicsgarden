@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.settings
 
+import com.example.phonicsgarden.R
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +46,7 @@ fun SettingsScreen(
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val downloadedWords by viewModel.downloadedWords.collectAsStateWithLifecycle()
+    val downloadedContent by viewModel.downloadedContent.collectAsStateWithLifecycle()
     val syncStatus by viewModel.syncStatus.collectAsStateWithLifecycle()
     val playedToday by viewModel.playedTodayMinutes.collectAsStateWithLifecycle()
     SettingsContent(
@@ -53,6 +56,8 @@ fun SettingsScreen(
         onDarkModeChanged = viewModel::setDarkModeEnabled,
         onLock = onLock,
         downloadedWords = downloadedWords,
+        downloadedStories = downloadedContent.stories,
+        downloadedFlashcards = downloadedContent.flashcards,
         syncStatus = syncStatus,
         onCheckForWords = viewModel::checkForNewWords,
         playedTodayMinutes = playedToday,
@@ -70,6 +75,8 @@ fun SettingsContent(
     onDarkModeChanged: (Boolean) -> Unit = {},
     onLock: () -> Unit,
     downloadedWords: Int = 0,
+    downloadedStories: Int = 0,
+    downloadedFlashcards: Int = 0,
     syncStatus: SyncStatus = SyncStatus.Idle,
     onCheckForWords: () -> Unit = {},
     playedTodayMinutes: Int = 0,
@@ -88,11 +95,11 @@ fun SettingsContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Settings 🔒", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_settings), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             OutlinedButton(onClick = onLock, shape = RoundedCornerShape(20.dp)) {
                 Icon(Icons.Default.Lock, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
-                Text("Lock Gate")
+                Text(stringResource(R.string.stats_lock_gate))
             }
         }
 
@@ -112,14 +119,14 @@ fun SettingsContent(
 
         DailyLimitCard(settings.dailyLimitMinutes, playedTodayMinutes, onDailyLimitSelected)
 
-        WordPackCard(downloadedWords, syncStatus, onCheckForWords)
+        OnlineContentCard(downloadedWords, downloadedStories, downloadedFlashcards, syncStatus, onCheckForWords)
 
         OutlinedButton(
             onClick = onOpenPrivacy,
             shape = RoundedCornerShape(20.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Privacy & What We Store 🛡️", fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_privacy_what_we_store), fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -132,9 +139,9 @@ private fun LettersInfoCard() {
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Letters and Sounds", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_letters_and_sounds), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "All 26 letters are always available. Before each game, choose which sounds to practise.",
+                stringResource(R.string.settings_all_26_letters_are_always_available),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -154,15 +161,15 @@ private fun AppearanceCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Sound & Theme 🎨", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_sound_theme), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
-            SettingSwitch("Sound effects & voice", soundEnabled, onSoundChanged)
+            SettingSwitch(stringResource(R.string.settings_sound_effects_voice), soundEnabled, onSoundChanged)
 
             SettingSwitch(
-                label = "Dark mode 🌙",
+                label = stringResource(R.string.settings_dark_mode),
                 checked = darkModeEnabled,
                 onChange = onDarkModeChanged,
-                description = "Switch between light and dark garden theme."
+                description = stringResource(R.string.settings_switch_between_light_and_dark_garden)
             )
         }
     }
@@ -180,21 +187,19 @@ private fun AccessibilitySectionCard(
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Accessibility ♿", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_accessibility), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
             SettingSwitch(
-                label = "Reduce motion",
+                label = stringResource(R.string.settings_reduce_motion),
                 checked = reducedMotion,
                 onChange = onReducedMotionChanged,
-                description = "Bubbles hold still in a grid instead of floating."
+                description = stringResource(R.string.settings_bubbles_hold_still_in_a_grid)
             )
 
             Spacer(modifier = Modifier.height(2.dp))
 
             Text(
-                "• Motor & Screen Readers: Drag-and-drop games can also be played by simple tapping.\n" +
-                    "• TalkBack: Games automatically switch to stationary grids when TalkBack is active.\n" +
-                    "• Touch Targets: All buttons meet or exceed the 48dp accessibility standard.",
+                stringResource(R.string.settings_accessibility_notes),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -214,10 +219,9 @@ private fun DailyLimitCard(limitMinutes: Int, playedTodayMinutes: Int, onSelecte
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Daily Play Time", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_daily_play_time), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "When this much has been played today, the games rest until tomorrow. " +
-                    "A round is never stopped halfway.",
+                stringResource(R.string.settings_limit_explainer),
                 style = MaterialTheme.typography.bodySmall
             )
             Row(
@@ -228,44 +232,53 @@ private fun DailyLimitCard(limitMinutes: Int, playedTodayMinutes: Int, onSelecte
                     FilterChip(
                         selected = limitMinutes == minutes,
                         onClick = { onSelected(minutes) },
-                        label = { Text(if (minutes == 0) "Off" else "$minutes min") }
+                        label = { Text(if (minutes == 0) stringResource(R.string.settings_limit_off) else stringResource(R.string.settings_limit_minutes, minutes)) }
                     )
                 }
             }
-            Text("Played today: $playedTodayMinutes min", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.settings_played_today, playedTodayMinutes), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
         }
     }
 }
 
-/** Lets a grown-up download new words. Only a public word list is fetched; nothing is uploaded. */
+/** Lets a grown-up download new words, stories and flashcards. Only public lists are fetched; nothing is uploaded. */
 @Composable
-private fun WordPackCard(downloadedWords: Int, status: SyncStatus, onCheck: () -> Unit) {
+private fun OnlineContentCard(
+    downloadedWords: Int,
+    downloadedStories: Int,
+    downloadedFlashcards: Int,
+    status: SyncStatus,
+    onCheck: () -> Unit
+) {
     Card(
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Word Pack", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("$downloadedWords extra words downloaded", style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.settings_online_content), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.settings_extra_words, downloadedWords), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.settings_extra_stories, downloadedStories), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.settings_extra_flashcards, downloadedFlashcards), style = MaterialTheme.typography.bodyMedium)
             Text(syncStatusMessage(status), style = MaterialTheme.typography.bodySmall)
             Button(
                 onClick = onCheck,
                 enabled = status != SyncStatus.Checking,
                 shape = RoundedCornerShape(20.dp)
             ) {
-                Text("Check for new words")
+                Text(stringResource(R.string.settings_check_for_new_content))
             }
         }
     }
 }
 
+@Composable
 private fun syncStatusMessage(status: SyncStatus): String = when (status) {
-    SyncStatus.Idle -> "New words are checked when the app starts."
-    SyncStatus.Checking -> "Checking for new words..."
-    is SyncStatus.Updated -> "Added ${status.added} new words!"
-    SyncStatus.UpToDate -> "You're up to date."
-    SyncStatus.Offline -> "Couldn't reach the word list. The built-in words still work."
+    SyncStatus.Idle -> stringResource(R.string.sync_idle)
+    SyncStatus.Checking -> stringResource(R.string.sync_checking)
+    is SyncStatus.Updated -> stringResource(R.string.sync_updated, status.added)
+    SyncStatus.UpToDate -> stringResource(R.string.sync_up_to_date)
+    SyncStatus.Offline -> stringResource(R.string.sync_offline)
 }
 
 @Composable

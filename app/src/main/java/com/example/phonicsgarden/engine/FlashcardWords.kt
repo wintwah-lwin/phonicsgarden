@@ -36,12 +36,19 @@ object FlashcardWords {
     /** Every spoken text the sound player understands, used to check the word list. */
     val playableSounds: Set<String> = ('a'..'z').map { it.toString() }.toSet() + spokenFor.values.toSet()
 
-    /** "sh i p" becomes three tiles. */
-    private fun w(text: String, units: String, emoji: String? = null) = FlashcardWord(
+    /** Every tile a card can show: the 26 letters plus the digraphs and double letters above. */
+    val knownTiles: Set<String> = ('a'..'z').map { it.toString() }.toSet() + spokenFor.keys
+
+    /** Builds a card from its tiles; each tile's spoken sound is looked up. */
+    fun create(text: String, tiles: List<String>, emoji: String? = null) = FlashcardWord(
         text = text,
-        units = units.split(" ").map { SoundUnit(it, spokenFor[it] ?: it) },
+        units = tiles.map { SoundUnit(it, spokenFor[it] ?: it) },
         emoji = emoji
     )
+
+    /** "sh i p" becomes three tiles. */
+    private fun w(text: String, units: String, emoji: String? = null) =
+        create(text, units.split(" "), emoji)
 
     val all: List<FlashcardWord> = listOf(
         // 2-3 sounds
@@ -101,8 +108,8 @@ object FlashcardWords {
     )
 
     /** Words for the chosen levels; no levels chosen means every word. */
-    fun forLevels(levels: Set<FlashcardLevel>): List<FlashcardWord> =
-        if (levels.isEmpty()) all else all.filter { word -> levels.any { it.accepts(word) } }
+    fun forLevels(levels: Set<FlashcardLevel>, source: List<FlashcardWord> = all): List<FlashcardWord> =
+        if (levels.isEmpty()) source else source.filter { word -> levels.any { it.accepts(word) } }
 
     fun encode(levels: Collection<FlashcardLevel>): String = levels.sortedBy { it.ordinal }.joinToString(",") { it.name }
 

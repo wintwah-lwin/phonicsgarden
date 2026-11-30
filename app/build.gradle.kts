@@ -89,6 +89,7 @@ dependencies {
 
     // Unit tests (JVM, no Android needed)
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     testImplementation(libs.kotlinx.coroutines.test)
 
     // Compose UI tests (instrumented: run on an emulator or device)

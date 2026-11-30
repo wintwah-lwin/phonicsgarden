@@ -1,6 +1,17 @@
 package com.example.phonicsgarden.testutil
 
+import com.example.phonicsgarden.data.local.PhonicsStory
 import com.example.phonicsgarden.data.local.SeedData
+import com.example.phonicsgarden.data.local.SeedStories
+import com.example.phonicsgarden.data.local.dao.FlashcardDao
+import com.example.phonicsgarden.data.local.dao.StoryDao
+import com.example.phonicsgarden.data.local.entity.DownloadedFlashcard
+import com.example.phonicsgarden.data.local.entity.DownloadedStory
+import com.example.phonicsgarden.data.repository.ContentRepository
+import com.example.phonicsgarden.data.repository.ContentSyncResult
+import com.example.phonicsgarden.data.repository.DownloadedContentCounts
+import com.example.phonicsgarden.engine.FlashcardWord
+import com.example.phonicsgarden.engine.FlashcardWords
 import com.example.phonicsgarden.data.local.entity.Grapheme
 import com.example.phonicsgarden.data.local.entity.Word
 import com.example.phonicsgarden.data.repository.AppSettings
@@ -14,7 +25,7 @@ import com.example.phonicsgarden.data.local.dao.DailyActivityDao
 import com.example.phonicsgarden.data.local.entity.DailyActivity
 import com.example.phonicsgarden.data.repository.ActivityRepository
 import com.example.phonicsgarden.engine.ActivityRecord
-import com.example.phonicsgarden.engine.ActivityTrend
+
 import com.example.phonicsgarden.util.SoundEffect
 import com.example.phonicsgarden.util.SoundEffects
 import com.example.phonicsgarden.util.Speaker
@@ -208,6 +219,54 @@ class FakeDailyActivityDao : DailyActivityDao {
     override fun observeSince(sinceDay: String): Flow<List<DailyActivity>> =
         table.map { rows -> rows.filter { it.day >= sinceDay }.sortedWith(compareBy({ it.day }, { it.game })) }
 
+    override suspend fun deleteAll() {
+        table.value = emptyList()
+    }
+}
+
+/** Stories and flashcard words held in memory. [syncResult] is what the next [sync] reports (offline unless a test says otherwise). */
+class FakeContentRepository(
+    stories: List<PhonicsStory> = SeedStories.stories,
+    words: List<FlashcardWord> = FlashcardWords.all
+) : ContentRepository {
+    val storiesFlow = MutableStateFlow(stories)
+    val wordsFlow = MutableStateFlow(words)
+    val counts = MutableStateFlow(DownloadedContentCounts())
+    var syncResult: ContentSyncResult = ContentSyncResult.Failed
+    var syncCalls = 0
+
+    override fun observeStories(): Flow<List<PhonicsStory>> = storiesFlow.asStateFlow()
+    override fun observeFlashcardWords(): Flow<List<FlashcardWord>> = wordsFlow.asStateFlow()
+    override fun observeDownloadedCounts(): Flow<DownloadedContentCounts> = counts.asStateFlow()
+
+    override suspend fun sync(): ContentSyncResult {
+        syncCalls++
+        return syncResult
+    }
+}
+
+/** The downloaded-stories table in memory, so the repository on top of it can be tested without Android. */
+class FakeStoryDao : StoryDao {
+    val table = MutableStateFlow<List<DownloadedStory>>(emptyList())
+
+    override fun observeAll(): Flow<List<DownloadedStory>> = table.map { rows -> rows.sortedBy { it.id } }
+    override suspend fun ids(): List<Int> = table.value.map { it.id }
+    override suspend fun insertAll(stories: List<DownloadedStory>) {
+        table.update { rows -> rows.filter { old -> stories.none { it.id == old.id } } + stories }
+    }
+    override suspend fun deleteAll() {
+        table.value = emptyList()
+    }
+}
+
+class FakeFlashcardDao : FlashcardDao {
+    val table = MutableStateFlow<List<DownloadedFlashcard>>(emptyList())
+
+    override fun observeAll(): Flow<List<DownloadedFlashcard>> = table.map { rows -> rows.sortedBy { it.text } }
+    override suspend fun texts(): List<String> = table.value.map { it.text }
+    override suspend fun insertAll(words: List<DownloadedFlashcard>) {
+        table.update { rows -> rows.filter { old -> words.none { it.text == old.text } } + words }
+    }
     override suspend fun deleteAll() {
         table.value = emptyList()
     }

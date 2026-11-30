@@ -6,8 +6,10 @@ import com.example.phonicsgarden.data.local.AppDatabase
 import com.example.phonicsgarden.data.local.ALL_MIGRATIONS
 import com.example.phonicsgarden.data.local.dao.AttemptDao
 import com.example.phonicsgarden.data.local.dao.DailyActivityDao
+import com.example.phonicsgarden.data.local.dao.FlashcardDao
 import com.example.phonicsgarden.data.local.dao.GraphemeDao
 import com.example.phonicsgarden.data.local.dao.MasteryDao
+import com.example.phonicsgarden.data.local.dao.StoryDao
 import com.example.phonicsgarden.data.local.dao.WordDao
 import dagger.Module
 import dagger.Provides
@@ -32,4 +34,6 @@ object DatabaseModule {
     @Provides fun provideAttemptDao(db: AppDatabase): AttemptDao = db.attemptDao()
     @Provides fun provideMasteryDao(db: AppDatabase): MasteryDao = db.masteryDao()
     @Provides fun provideDailyActivityDao(db: AppDatabase): DailyActivityDao = db.dailyActivityDao()
+    @Provides fun provideStoryDao(db: AppDatabase): StoryDao = db.storyDao()
+    @Provides fun provideFlashcardDao(db: AppDatabase): FlashcardDao = db.flashcardDao()
 }

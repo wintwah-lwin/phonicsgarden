@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "stories": [
+    {
+      "id": 101,
+      "title": "Sam and the Ant",
+      "phase": 1,
+      "emoji": "🐜",
+      "description": "Phase 1 story (s, a, t, p, i, n)",
+      "sentences": [
+        "Sam sat in the sun.",
+        "An ant sat on his hat.",
+        "Tap, tap! The ant ran!"
+      ],
+      "pictures": [
+        "🧒☀️",
+        "🐜🎩",
+        "👆🐜💨"
+      ]
+    },
+    {
+      "id": 102,
+      "title": "Kim and the Mop",
+      "phase": 2,
+      "emoji": "🧹",
+      "description": "Phase 2 story (m, d, g, o, c, k)",
+      "sentences": [
+        "Kim has a mop.",
+        "Kim can mop a mat.",
+        "A dog got on the mop!",
+        "Kim and the dog had fun!"
+      ],
+      "pictures": [
+        "👧🧹",
+        "🧹",
+        "🐶🧹",
+        "👧🐶🎉"
+      ]
+    },
+    {
+      "id": 103,
+      "title": "Rob and the Bus",
+      "phase": 3,
+      "emoji": "🚌",
+      "description": "Phase 3 story (e, u, r, h, b, f)",
+      "sentences": [
+        "Rob ran to the bus.",
+        "The bus is red.",
+        "Rob hid in the bus.",
+        "Hum, hum, hum!"
+      ],
+      "pictures": [
+        "🏃🚌",
+        "🚌🔴",
+        "🧒🚌",
+        "🎶"
+      ]
+    },
+    {
+      "id": 104,
+      "title": "Zed the Zebra",
+      "phase": 4,
+      "emoji": "🦓",
+      "description": "Phase 4 story (j, l, q, v, w, x, y, z)",
+      "sentences": [
+        "Zed is a zebra.",
+        "Zed can jump.",
+        "Zed will zip and zoom.",
+        "Yes, Zed, yes!"
+      ],
+      "pictures": [
+        "🦓",
+        "🤸",
+        "💨",
+        "🎉"
+      ]
+    },
+    {
+      "id": 105,
+      "title": "The Fish in the Shop",
+      "phase": 5,
+      "emoji": "🐟",
+      "description": "Phase 5 story (sh, ch, th, wh, ng)",
+      "sentences": [
+        "A fish sat in a shop.",
+        "The shop had a chip.",
+        "Chop the chip, then shush!"
+      ],
+      "pictures": [
+        "🐟🏪",
+        "🏪🍟",
+        "🍟🤫"
+      ]
+    },
+    {
+      "id": 106,
+      "title": "Mae and the Kite",
+      "phase": 6,
+      "emoji": "🪁",
+      "description": "Phase 6 story (long vowels)",
+      "sentences": [
+        "Mae made a cake.",
+        "I like to ride a bike.",
+        "A kite flew home."
+      ],
+      "pictures": [
+        "👧🎂",
+        "🚲",
+        "🪁🏠"
+      ]
+    }
+  ]
+}

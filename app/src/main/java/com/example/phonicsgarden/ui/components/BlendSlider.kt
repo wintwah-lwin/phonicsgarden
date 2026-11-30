@@ -1,5 +1,9 @@
 package com.example.phonicsgarden.ui.components
 
+import com.example.phonicsgarden.ui.theme.Orange
+import com.example.phonicsgarden.ui.theme.Gold
+import com.example.phonicsgarden.ui.theme.Ink
+import com.example.phonicsgarden.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -36,13 +40,13 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Passed = Color(0xFFFF8C42)
-private val Here = Color(0xFFFFC83D)
-private val Ahead = Color(0xFF3B3355).copy(alpha = 0.18f)
-private val Ink = Color(0xFF3B3355)
+private val Passed = Orange
+private val Here = Gold
+private val Ahead = Ink.copy(alpha = 0.18f)
 private val ThumbSize = 52.dp
 
 /**
@@ -75,7 +79,7 @@ fun BlendSlider(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        if (onStep != null) RoundIconButton(label = "‹", description = "Back one", onClick = { onStep(-1) })
+        if (onStep != null) RoundIconButton(label = "‹", description = stringResource(R.string.blend_slider_back_one), onClick = { onStep(-1) })
 
         BoxWithConstraints(
             modifier = Modifier
@@ -177,6 +181,6 @@ fun BlendSlider(
             )
         }
 
-        if (onStep != null) RoundIconButton(label = "›", description = "Forward one", onClick = { onStep(1) })
+        if (onStep != null) RoundIconButton(label = "›", description = stringResource(R.string.blend_slider_forward_one), onClick = { onStep(1) })
     }
 }

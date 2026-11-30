@@ -76,7 +76,7 @@ class SettingsContentTest {
     @Test
     fun checkButton_asksForNewWords() {
         showSettings()
-        composeRule.onNodeWithText("Check for new words").performScrollTo().performClick()
+        composeRule.onNodeWithText("Check for new content").performScrollTo().performClick()
         assertTrue(checkRequested)
     }
 
@@ -84,13 +84,13 @@ class SettingsContentTest {
     fun showsDownloadedWordCountAndResult() {
         showSettings(downloadedWords = 12, syncStatus = SyncStatus.Updated(3))
         composeRule.onNodeWithText("12 extra words downloaded").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Added 3 new words!").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Added 3 new words, stories or flashcards!").performScrollTo().assertIsDisplayed()
     }
 
     @Test
     fun offlineMessageIsFriendly() {
         showSettings(syncStatus = SyncStatus.Offline)
-        composeRule.onNodeWithText("Couldn't reach the word list. The built-in words still work.")
+        composeRule.onNodeWithText("Couldn't reach the online content. What the app already has still works.")
             .performScrollTo().assertIsDisplayed()
     }
 

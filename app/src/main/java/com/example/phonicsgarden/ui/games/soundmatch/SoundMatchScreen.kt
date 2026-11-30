@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.games.soundmatch
 
+import com.example.phonicsgarden.ui.theme.Gold
+import com.example.phonicsgarden.ui.components.describedAs
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
 import androidx.annotation.DrawableRes
@@ -47,6 +49,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -59,7 +62,6 @@ import com.example.phonicsgarden.ui.games.Feedback
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val Gold = Color(0xFFFFC83D)
 private val Green = Color(0xFF2EA85A)
 private val Branch = Color(0xFF9C6B3E)
 private val BirdDrawables = listOf(R.drawable.bird_blue, R.drawable.bird_yellow, R.drawable.bird_pink)
@@ -117,7 +119,7 @@ fun SoundMatchContent(
                 stars = state.correctCount
             )
 
-            Text("🐦 Sound Match", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.sound_match_sound_match), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
             val challenge = state.challenge ?: return@Column
 
@@ -128,15 +130,15 @@ fun SoundMatchContent(
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier
                         .padding(horizontal = 36.dp)
-                        .semantics { contentDescription = "The letter ${challenge.letter}" }
+                        .describedAs(stringResource(R.string.soundmatch_the_letter, challenge.letter))
                 )
             }
 
             Text(
                 text = when (state.feedback) {
-                    Feedback.CORRECT -> "You got it! 🎉"
-                    Feedback.TRY_AGAIN -> "Not that one. Listen to the others! 💛"
-                    null -> "Tap the birds to hear them. Which one sings this letter's sound?"
+                    Feedback.CORRECT -> stringResource(R.string.soundmatch_correct)
+                    Feedback.TRY_AGAIN -> stringResource(R.string.soundmatch_try_again)
+                    null -> stringResource(R.string.soundmatch_prompt)
                 },
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center
@@ -178,7 +180,7 @@ fun SoundMatchContent(
                 enabled = state.canCheck,
                 modifier = Modifier.padding(top = 4.dp)
             ) {
-                Text("Check ✓", fontSize = 24.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                Text(stringResource(R.string.sound_match_check), fontSize = 24.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             }
         }
 
@@ -230,6 +232,7 @@ private fun Bird(
         }
     }
 
+    val birdDescription = stringResource(R.string.soundmatch_bird, index + 1)
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         // Music notes float above the bird while it sings.
         Text(
@@ -257,7 +260,7 @@ private fun Bird(
                 .rotate(shake.value + wiggle.value)
                 .alpha(if (missed) 0.5f else 1f)
                 .semantics {
-                    contentDescription = "Bird ${index + 1}. Tap to hear its sound."
+                    contentDescription = birdDescription
                     this.selected = selected
                 }
         ) {

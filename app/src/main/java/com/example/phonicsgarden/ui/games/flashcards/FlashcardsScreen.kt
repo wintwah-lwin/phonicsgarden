@@ -1,5 +1,9 @@
 package com.example.phonicsgarden.ui.games.flashcards
 
+import com.example.phonicsgarden.ui.theme.Ink
+import com.example.phonicsgarden.ui.theme.Gold
+import com.example.phonicsgarden.ui.components.describedAs
+import com.example.phonicsgarden.R
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -41,6 +45,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -53,10 +58,8 @@ import com.example.phonicsgarden.ui.components.RoundIconButton
 import com.example.phonicsgarden.ui.components.StatPill
 import com.example.phonicsgarden.ui.games.blend.BlendPictures
 
-private val Gold = Color(0xFFFFC83D)
 private val VowelColor = Color(0xFFFF9B54)
 private val ConsonantColor = Color(0xFF7AD0FF)
-private val Ink = Color(0xFF3B3355)
 
 /** Connects the flashcards to their ViewModel. The UI itself lives in [FlashcardsContent]. */
 @Composable
@@ -104,12 +107,12 @@ fun FlashcardsContent(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            RoundIconButton(label = "✕", description = "Leave the flashcards", onClick = onExit)
+            RoundIconButton(label = "✕", description = stringResource(R.string.flashcards_leave_the_flashcards), onClick = onExit)
             Spacer(Modifier.weight(1f))
-            StatPill(emoji = "🃏", text = "Card ${state.cardNumber}")
+            StatPill(emoji = "🃏", text = stringResource(R.string.flashcards_card_number, state.cardNumber))
         }
 
-        Text("🃏 Word Flashcards", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.flashcard_setup_word_flashcards), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
         val word = state.word ?: return@Column
 
@@ -131,7 +134,7 @@ fun FlashcardsContent(
 
         // Slide the handle along the word: each sound plays as it is reached, then the whole word.
         Text(
-            "Slide to blend the sounds ➜",
+            stringResource(R.string.flashcards_slide_to_blend_the_sounds),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center
         )
@@ -143,16 +146,16 @@ fun FlashcardsContent(
             onFractionChangeFinished = onSlideFinished,
             onStep = onStep,
             animate = !state.reducedMotion,
-            description = "Blending slider for the word ${word.text}. Slide to say each sound."
+            description = stringResource(R.string.flashcards_slider_description, word.text)
         )
         Text(
-            "Or tap a letter to hear just its sound",
+            stringResource(R.string.flashcards_or_tap_a_letter_to_hear),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center
         )
 
         Button(onClick = onPlayWord, modifier = Modifier.fillMaxWidth()) {
-            Text("▶  Hear the word", fontSize = 24.sp, modifier = Modifier.padding(vertical = 6.dp))
+            Text(stringResource(R.string.flashcards_hear_the_word), fontSize = 24.sp, modifier = Modifier.padding(vertical = 6.dp))
         }
 
         Row(
@@ -160,10 +163,10 @@ fun FlashcardsContent(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedButton(onClick = onPrevious, enabled = state.canGoBack, modifier = Modifier.weight(1f)) {
-                Text("‹ Back", fontSize = 20.sp)
+                Text(stringResource(R.string.sound_picker_back), fontSize = 20.sp)
             }
             Button(onClick = onNext, modifier = Modifier.weight(1f)) {
-                Text("Next ›", fontSize = 20.sp)
+                Text(stringResource(R.string.flashcards_next), fontSize = 20.sp)
             }
         }
     }
@@ -191,7 +194,7 @@ private fun Flashcard(word: FlashcardWord, state: FlashcardsState, onTapSound: (
                 .fillMaxWidth()
                 .height(150.dp)
                 // The card says what the word is for TalkBack; the picture is decoration.
-                .semantics { contentDescription = "A card for the word ${word.text}" }
+                .describedAs(stringResource(R.string.flashcards_card_for_word, word.text))
         ) {
             when {
                 picture != null -> Image(
@@ -256,7 +259,7 @@ private fun SoundTile(
         modifier = modifier
             .aspectRatio(0.72f)
             .scale(scale)
-            .semantics { contentDescription = "Sound ${unit.text}. Tap to hear it." }
+            .describedAs(stringResource(R.string.common_sound_tap, unit.text))
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(

@@ -3,6 +3,9 @@ package com.example.phonicsgarden.ui.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.repository.AppSettings
+import com.example.phonicsgarden.data.repository.ContentRepository
+import com.example.phonicsgarden.data.repository.ContentSyncResult
+import com.example.phonicsgarden.data.repository.DownloadedContentCounts
 import com.example.phonicsgarden.data.repository.PlayTimeRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.data.repository.WordPackSyncResult
@@ -31,7 +34,8 @@ sealed interface SyncStatus {
 class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
     private val wordRepository: WordRepository,
-    playTimeRepository: PlayTimeRepository
+    playTimeRepository: PlayTimeRepository,
+    private val contentRepository: ContentRepository
 ) : ViewModel() {
 
     val settings: StateFlow<AppSettings> = repository.settings
@@ -39,6 +43,10 @@ class SettingsViewModel @Inject constructor(
 
     val downloadedWords: StateFlow<Int> = wordRepository.observeDownloadedWordCount()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
+    /** How many extra stories and flashcard words are stored from the online content. */
+    val downloadedContent: StateFlow<DownloadedContentCounts> = contentRepository.observeDownloadedCounts()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadedContentCounts())
 
     /** Minutes played today, shown to the grown-up next to the daily limit. */
     val playedTodayMinutes: StateFlow<Int> = playTimeRepository.observePlayedTodayMillis()
@@ -53,16 +61,22 @@ class SettingsViewModel @Inject constructor(
     fun setDailyLimitMinutes(minutes: Int) = viewModelScope.launch { repository.setDailyLimitMinutes(minutes) }
     fun setDarkModeEnabled(enabled: Boolean) = viewModelScope.launch { repository.setDarkModeEnabled(enabled) }
 
-    /** Downloads the latest word pack (only when the parent asks, plus once at app start). */
+    /** Downloads the latest words, stories and flashcards (only when the parent asks, plus once at app start). */
     fun checkForNewWords() {
         if (_syncStatus.value == SyncStatus.Checking) return
         viewModelScope.launch {
             _syncStatus.value = SyncStatus.Checking
-            _syncStatus.value = when (val result = wordRepository.syncWordPack()) {
-                is WordPackSyncResult.Success ->
-                    if (result.added > 0) SyncStatus.Updated(result.added) else SyncStatus.UpToDate
-                WordPackSyncResult.Failed -> SyncStatus.Offline
+            val words = wordRepository.syncWordPack()
+            val content = contentRepository.sync()
+            _syncStatus.value = if (words is WordPackSyncResult.Failed && content is ContentSyncResult.Failed) {
+                SyncStatus.Offline // nothing could be reached; what is stored still works
+            } else {
+                val added = (words as? WordPackSyncResult.Success)?.added.orZero() +
+                    (content as? ContentSyncResult.Success)?.let { it.storiesAdded + it.flashcardsAdded }.orZero()
+                if (added > 0) SyncStatus.Updated(added) else SyncStatus.UpToDate
             }
         }
     }
 }
+
+private fun Int?.orZero(): Int = this ?: 0

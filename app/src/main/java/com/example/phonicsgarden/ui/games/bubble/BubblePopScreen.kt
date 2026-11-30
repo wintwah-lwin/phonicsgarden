@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.games.bubble
 
+import com.example.phonicsgarden.ui.components.describedAs
+import com.example.phonicsgarden.R
 import android.content.Context
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.animation.core.Animatable
@@ -52,6 +54,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -131,17 +134,17 @@ fun BubblePopContent(
             stars = state.correctCount
         )
 
-        Text("🫧 Bubble Pop 🫧", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.bubble_pop_bubble_pop), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
         OutlinedButton(onClick = onReplaySound) {
-            Text("🔊 Hear it again", fontSize = 20.sp)
+            Text(stringResource(R.string.bubble_pop_hear_it_again), fontSize = 20.sp)
         }
 
         Text(
             text = when (state.feedback) {
-                Feedback.CORRECT -> "Great job! 🌟"
-                Feedback.TRY_AGAIN -> "Try again! 💛"
-                null -> "Pop the letter you hear!"
+                Feedback.CORRECT -> stringResource(R.string.bubble_correct)
+                Feedback.TRY_AGAIN -> stringResource(R.string.bubble_try_again)
+                null -> stringResource(R.string.bubble_prompt)
             },
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
@@ -182,8 +185,8 @@ private fun StaticBubbleGrid(challenge: Challenge, onAnswer: (String) -> Unit) {
                         .clip(CircleShape)
                         .background(Brush.radialGradient(listOf(color.copy(alpha = 0.85f), color)))
                         .border(4.dp, Color.White.copy(alpha = 0.8f), CircleShape)
-                        .clickable(role = Role.Button, onClickLabel = "Letter $letter") { onAnswer(letter) }
-                        .semantics { contentDescription = "Letter $letter" }
+                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.bubble_letter, letter)) { onAnswer(letter) }
+                        .describedAs(stringResource(R.string.bubble_letter, letter))
                 ) {
                     Text(letter, fontSize = 56.sp, fontWeight = FontWeight.Bold, color = Color.White)
                     Box(
@@ -296,11 +299,11 @@ private fun FloatingBubble(
             .clip(CircleShape)
             .background(Brush.radialGradient(listOf(color.copy(alpha = 0.85f), color)))
             .border(3.dp, Color.White.copy(alpha = 0.8f), CircleShape)
-            .clickable(enabled = !popped, role = Role.Button, onClickLabel = "Pop letter $letter") {
+            .clickable(enabled = !popped, role = Role.Button, onClickLabel = stringResource(R.string.bubble_pop_letter, letter)) {
                 if (isCorrect) popped = true else wobbles++
                 onTap()
             }
-            .semantics { contentDescription = "Letter $letter" }
+            .describedAs(stringResource(R.string.bubble_letter, letter))
     ) {
         Text(letter, fontSize = 52.sp, fontWeight = FontWeight.Bold, color = Color.White)
         // A small shine so it reads as a bubble.

@@ -74,3 +74,29 @@ data class DailyActivity(
         const val GAME_ALL = "all"
     }
 }
+
+/**
+ * A story downloaded from the online content pack and kept so it works offline. [sentences] and
+ * [pictures] hold one entry per line; the validator rejects any text containing a line break, so
+ * that is safe. The stories that ship inside the app are not stored here.
+ */
+@Entity(tableName = "downloaded_stories")
+data class DownloadedStory(
+    @PrimaryKey val id: Int,
+    val title: String,
+    val phase: Int,
+    val emoji: String,
+    val description: String,
+    val sentences: String,
+    /** One emoji picture per sentence, or empty when the story has none. */
+    val pictures: String
+)
+
+/** A flashcard word downloaded from the online content pack. [units] are the sound tiles, space separated. */
+@Entity(tableName = "downloaded_flashcards")
+data class DownloadedFlashcard(
+    @PrimaryKey val text: String,
+    val units: String,
+    /** The card picture, or empty for none. */
+    val emoji: String
+)

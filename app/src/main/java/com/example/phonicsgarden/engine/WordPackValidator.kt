@@ -52,7 +52,7 @@ object WordPackValidator {
         text.length in MIN_WORD_LENGTH..MAX_WORD_LENGTH && lowercaseLetters.matches(text)
 
     /** A picture must be short and contain no letters, digits or spaces (so it cannot carry text). */
-    private fun isPictureOnly(emoji: String): Boolean =
+    internal fun isPictureOnly(emoji: String): Boolean =
         emoji.isNotEmpty() &&
             emoji.length <= MAX_EMOJI_LENGTH &&
             emoji.none { it.isLetterOrDigit() || it.isWhitespace() }

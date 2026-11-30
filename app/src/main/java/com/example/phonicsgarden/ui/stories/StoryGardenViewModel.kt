@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.local.PhonicsStory
 import com.example.phonicsgarden.data.local.SeedStories
+import com.example.phonicsgarden.data.repository.ContentRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.engine.ReadAlong
 import com.example.phonicsgarden.engine.SliderTrack
@@ -46,7 +47,8 @@ data class StoryGardenState(
 @HiltViewModel
 class StoryGardenViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-    private val speaker: Speaker
+    private val speaker: Speaker,
+    private val contentRepository: ContentRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(StoryGardenState())
@@ -60,6 +62,12 @@ class StoryGardenViewModel @Inject constructor(
         viewModelScope.launch {
             val settings = settingsRepository.settings.first()
             _state.update { it.copy(soundEnabled = settings.soundEnabled, reducedMotion = settings.reducedMotion) }
+        }
+        // Built-in stories plus any downloaded ones; the story being read stays selected when the list changes.
+        viewModelScope.launch {
+            contentRepository.observeStories().collect { stories ->
+                _state.update { it.copy(stories = stories) }
+            }
         }
     }
 

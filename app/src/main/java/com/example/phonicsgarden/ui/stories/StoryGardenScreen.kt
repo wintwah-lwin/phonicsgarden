@@ -1,5 +1,9 @@
 package com.example.phonicsgarden.ui.stories
 
+import com.example.phonicsgarden.ui.theme.Ink
+import com.example.phonicsgarden.ui.theme.Gold
+import com.example.phonicsgarden.ui.components.describedAs
+import com.example.phonicsgarden.R
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -34,6 +38,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -43,9 +48,7 @@ import com.example.phonicsgarden.engine.StoryText
 import com.example.phonicsgarden.ui.components.BlendSlider
 import com.example.phonicsgarden.ui.components.ChunkyCard
 
-private val Gold = Color(0xFFFFC83D)
 private val ReadOrange = Color(0xFFE8731A)
-private val Ink = Color(0xFF3B3355)
 
 @Composable
 fun StoryGardenScreen(
@@ -109,9 +112,9 @@ fun StoryGardenContent(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Story Garden 📖", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.story_garden_story_garden), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             OutlinedButton(onClick = onBack, shape = RoundedCornerShape(20.dp)) {
-                Text("Back")
+                Text(stringResource(R.string.story_garden_back))
             }
         }
 
@@ -170,7 +173,7 @@ fun StoryGardenContent(
                                 .background(if (isCurrent) Gold.copy(alpha = 0.55f) else Color.Transparent)
                                 .clickable { onWordTapped(index) }
                                 .padding(horizontal = 4.dp, vertical = 2.dp)
-                                .semantics { contentDescription = "Word ${word.text}" }
+                                .describedAs(stringResource(R.string.story_garden_word, word.text))
                         )
                         // A little picture at the end of each sentence helps early readers follow along.
                         if (word.endsSentence) {
@@ -185,7 +188,7 @@ fun StoryGardenContent(
 
         // Slide along the story while reading aloud.
         Text(
-            "Slide along the words and blend each one! ➜",
+            stringResource(R.string.story_garden_slide_along_the_words_and_blend),
             style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
@@ -196,7 +199,7 @@ fun StoryGardenContent(
             onFractionChange = onSlide,
             onStep = onStep,
             animate = !state.reducedMotion,
-            description = "Story slider. Slide to move along the words."
+            description = stringResource(R.string.story_garden_story_slider_slide_to_move_along)
         )
 
         Row(
@@ -205,14 +208,14 @@ fun StoryGardenContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (state.readingAll) {
-                Button(onClick = onStop, modifier = Modifier.weight(1f)) { Text("⏹ Stop", fontSize = 16.sp) }
+                Button(onClick = onStop, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.story_garden_stop), fontSize = 16.sp) }
             } else {
-                Button(onClick = onReadStory, modifier = Modifier.weight(1f)) { Text("🎧 Read to me", fontSize = 16.sp) }
+                Button(onClick = onReadStory, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.story_garden_read_to_me), fontSize = 16.sp) }
             }
             FilterChip(
                 selected = state.speakWhileSliding,
                 onClick = onToggleSpeak,
-                label = { Text(if (state.speakWhileSliding) "🔊 Words: on" else "🔇 Words: off", fontSize = 14.sp) }
+                label = { Text(stringResource(if (state.speakWhileSliding) R.string.story_garden_words_on else R.string.story_garden_words_off), fontSize = 14.sp) }
             )
             OutlinedButton(onClick = onRestart) { Text("↺", fontSize = 18.sp) }
         }

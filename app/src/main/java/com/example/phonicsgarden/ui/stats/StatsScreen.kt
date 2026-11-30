@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.stats
 
+import com.example.phonicsgarden.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,44 +65,44 @@ fun StatsContent(state: StatsState, onLock: () -> Unit, onRangeSelected: (Int) -
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Progress 🔒", style = MaterialTheme.typography.headlineMedium)
+                Text(stringResource(R.string.stats_progress), style = MaterialTheme.typography.headlineMedium)
                 OutlinedButton(onClick = onLock) {
                     Icon(Icons.Default.Lock, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
-                    Text("Lock Gate")
+                    Text(stringResource(R.string.stats_lock_gate))
                 }
             }
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${state.totalAttempts} answers so far, $accuracy% correct")
-                Text("Data stays on this device only.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.stats_answers_so_far, state.totalAttempts, accuracy))
+                Text(stringResource(R.string.stats_data_stays_on_this_device_only), style = MaterialTheme.typography.bodySmall)
             }
         }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Over time", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                    RangeChip("7 days", state.rangeDays == ActivityTrend.WEEK) { onRangeSelected(ActivityTrend.WEEK) }
-                    RangeChip("30 days", state.rangeDays == ActivityTrend.MONTH) { onRangeSelected(ActivityTrend.MONTH) }
+                    Text(stringResource(R.string.stats_over_time), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    RangeChip(stringResource(R.string.stats_7_days), state.rangeDays == ActivityTrend.WEEK) { onRangeSelected(ActivityTrend.WEEK) }
+                    RangeChip(stringResource(R.string.stats_30_days), state.rangeDays == ActivityTrend.MONTH) { onRangeSelected(ActivityTrend.MONTH) }
                 }
                 ActivityChart(state.days)
                 Text(rangeSummary(state), style = MaterialTheme.typography.bodyMedium)
             }
         }
         if (state.games.isNotEmpty()) {
-            item { Text("By activity", style = MaterialTheme.typography.titleMedium) }
+            item { Text(stringResource(R.string.stats_by_activity), style = MaterialTheme.typography.titleMedium) }
             items(state.games) { game -> GameRow(game) }
         }
         if (state.practiceNext.isNotEmpty()) {
             item {
                 Text(
-                    "Practise next: ${state.practiceNext.joinToString(", ")}",
+                    stringResource(R.string.stats_practise_next, state.practiceNext.joinToString(", ")),
                     style = MaterialTheme.typography.titleMedium
                 )
             }
         }
-        item { Text("All sounds", style = MaterialTheme.typography.titleMedium) }
+        item { Text(stringResource(R.string.stats_all_sounds), style = MaterialTheme.typography.titleMedium) }
         items(state.sounds) { sound ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(sound.letter, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.width(40.dp))
@@ -109,7 +111,7 @@ fun StatsContent(state: StatsState, onLock: () -> Unit, onRangeSelected: (Int) -
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(Modifier.width(12.dp))
-                Text(if (MasteryScheduler.isMastered(sound.box)) "Grown 🌸" else "Growing 🌱")
+                Text(stringResource(if (MasteryScheduler.isMastered(sound.box)) R.string.stats_grown else R.string.stats_growing))
             }
         }
     }
@@ -121,20 +123,23 @@ private fun RangeChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 /** "12 answers, 8 sounds and words heard, 15 min played in the last 7 days". Never a target. */
+@Composable
 internal fun rangeSummary(state: StatsState): String {
-    val parts = buildList {
-        add("${state.answersInRange} answers")
-        add("${state.exploredInRange} sounds and words heard")
-        add("${state.minutesInRange} min played")
-    }
-    return parts.joinToString(", ") + " in the last ${state.rangeDays} days"
+    val parts = listOf(
+        stringResource(R.string.stats_n_answers, state.answersInRange),
+        stringResource(R.string.stats_n_heard, state.exploredInRange),
+        stringResource(R.string.stats_n_minutes, state.minutesInRange)
+    )
+    return stringResource(R.string.stats_range_summary, parts.joinToString(", "), state.rangeDays)
 }
 
 @Composable
 private fun GameRow(game: GameSummary) {
+    val answersText = stringResource(R.string.stats_game_answers, game.answers, if (game.answers > 0) game.correct * 100 / game.answers else 0)
+    val heardText = stringResource(R.string.stats_n_heard, game.explored)
     val parts = buildList {
-        if (game.answers > 0) add("${game.answers} answers, ${game.correct * 100 / game.answers}% correct")
-        if (game.explored > 0) add("${game.explored} sounds and words heard")
+        if (game.answers > 0) add(answersText)
+        if (game.explored > 0) add(heardText)
     }
     Column(Modifier.fillMaxWidth()) {
         Text(gameLabel(game.game), style = MaterialTheme.typography.titleSmall)
@@ -143,14 +148,15 @@ private fun GameRow(game: GameSummary) {
 }
 
 /** The name a grown-up knows each activity by. Unknown names (from a later version) show as stored. */
+@Composable
 internal fun gameLabel(game: String): String = when (game) {
-    "bubble_pop" -> "Bubble Pop"
-    "feed_monster" -> "Feed the Monster"
-    "tracing" -> "Tracing"
-    "sound_match" -> "Sound Match"
-    "sound_it_out" -> "Sound It Out"
-    "flashcards" -> "Flashcards"
-    "soundboard" -> "Soundboard"
+    "bubble_pop" -> stringResource(R.string.game_bubble_pop)
+    "feed_monster" -> stringResource(R.string.game_feed_monster)
+    "tracing" -> stringResource(R.string.game_tracing)
+    "sound_match" -> stringResource(R.string.game_sound_match)
+    "sound_it_out" -> stringResource(R.string.game_sound_it_out)
+    "flashcards" -> stringResource(R.string.game_flashcards)
+    "soundboard" -> stringResource(R.string.game_soundboard)
     else -> game
 }
 
@@ -167,13 +173,14 @@ fun ActivityChart(days: List<DaySummary>, modifier: Modifier = Modifier) {
         "${it.date.dayOfWeek.getDisplayName(DayTextStyle.FULL, Locale.getDefault())} ${it.date.dayOfMonth}: " +
             "${it.answers + it.explored}"
     }
+    val chartDescription = stringResource(R.string.stats_chart_description, days.size, summary)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(130.dp)
             .clearAndSetSemantics {
-                contentDescription = "Answers and sounds heard in the last ${days.size} days. $summary"
+                contentDescription = chartDescription
             },
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.Bottom

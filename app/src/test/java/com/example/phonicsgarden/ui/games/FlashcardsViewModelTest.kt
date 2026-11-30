@@ -5,6 +5,7 @@ import com.example.phonicsgarden.engine.FlashcardLevel
 import com.example.phonicsgarden.engine.FlashcardWords
 import com.example.phonicsgarden.testutil.FakeSettingsRepository
 import com.example.phonicsgarden.testutil.FakeActivityRepository
+import com.example.phonicsgarden.testutil.FakeContentRepository
 import com.example.phonicsgarden.testutil.FakeTtsSpeaker
 import com.example.phonicsgarden.testutil.MainDispatcherRule
 import com.example.phonicsgarden.ui.games.flashcards.ARG_LEVELS
@@ -27,11 +28,13 @@ class FlashcardsViewModelTest {
 
     private val speaker = FakeTtsSpeaker()
     private val activity = FakeActivityRepository()
+    private val content = FakeContentRepository()
 
     private fun viewModel(levels: Set<FlashcardLevel>? = null) = FlashcardsViewModel(
         FakeSettingsRepository(),
         speaker,
         activity,
+        content,
         SavedStateHandle(if (levels == null) emptyMap() else mapOf(ARG_LEVELS to FlashcardWords.encode(levels)))
     )
 
@@ -278,5 +281,24 @@ class FlashcardsViewModelTest {
             ),
             activity.recorded
         )
+    }
+
+    @Test
+    fun cardsAreDrawnFromTheRepository_soDownloadedWordsCanAppear() = runTest {
+        val downloaded = FlashcardWords.create("flap", listOf("f", "l", "a", "p"), "🪁")
+        content.wordsFlow.value = listOf(downloaded) // only one word on offer, so it must be the one shown
+        val vm = viewModel(setOf(FlashcardLevel.FOUR))
+        advanceUntilIdle()
+
+        assertEquals(downloaded, vm.state.value.word)
+    }
+
+    @Test
+    fun ifTheChosenLevelsMatchNothing_theBuiltInWordsAreUsedInstead() = runTest {
+        content.wordsFlow.value = emptyList()
+        val vm = viewModel(setOf(FlashcardLevel.LONG))
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.word != null)
     }
 }

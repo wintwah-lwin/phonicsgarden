@@ -111,4 +111,33 @@ class SoundSelectionTest {
         val encoded = SoundSelection.encode(listOf("ā", "sh", "ē"))
         assertEquals(setOf("ā", "sh", "ē"), SoundSelection.decode(encoded))
     }
+
+    @Test
+    fun roundTargets_putsLeastKnownSoundsFirstAndFillsTheRound() {
+        val wanted = listOf(g("s"), g("a"), g("t"))
+        val boxes = mapOf(g("s").id to 3, g("a").id to 0, g("t").id to 1)
+
+        val round = SoundSelection.roundTargets(wanted, boxes, 7)
+
+        assertEquals(7, round.size)
+        assertEquals(listOf("a", "t", "s", "a", "t", "s", "a"), round.map { it.letter })
+    }
+
+    @Test
+    fun roundTargets_ofNothing_isEmpty() {
+        assertTrue(SoundSelection.roundTargets(emptyList(), emptyMap(), 10).isEmpty())
+    }
+
+    @Test
+    fun avoidRepeat_movesTheRepeatedSoundToTheEnd() {
+        val next = listOf(g("s"), g("a"), g("t"))
+        assertEquals(listOf("a", "t", "s"), SoundSelection.avoidRepeat(g("s"), next).map { it.letter })
+    }
+
+    @Test
+    fun avoidRepeat_leavesOtherRoundsAloneAndKeepsASingleSound() {
+        val next = listOf(g("a"), g("t"))
+        assertEquals(next, SoundSelection.avoidRepeat(g("s"), next))
+        assertEquals(listOf(g("s")), SoundSelection.avoidRepeat(g("s"), listOf(g("s"))))
+    }
 }

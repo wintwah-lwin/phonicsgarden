@@ -1,6 +1,7 @@
 package com.example.phonicsgarden
 
 import android.app.Application
+import com.example.phonicsgarden.data.repository.ContentRepository
 import com.example.phonicsgarden.data.repository.WordRepository
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -13,6 +14,7 @@ import javax.inject.Inject
 class PhonicsApp : Application() {
 
     @Inject lateinit var wordRepository: WordRepository
+    @Inject lateinit var contentRepository: ContentRepository
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -22,6 +24,7 @@ class PhonicsApp : Application() {
         appScope.launch {
             wordRepository.seedIfEmpty()
             wordRepository.syncWordPack()
+            contentRepository.sync()
         }
     }
 }

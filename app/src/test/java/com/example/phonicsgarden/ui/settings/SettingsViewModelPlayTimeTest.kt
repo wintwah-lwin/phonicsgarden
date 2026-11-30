@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.settings
 
+import com.example.phonicsgarden.testutil.FakeContentRepository
 import com.example.phonicsgarden.testutil.FakePlayTimeRepository
 import com.example.phonicsgarden.testutil.FakeSettingsRepository
 import com.example.phonicsgarden.testutil.FakeWordRepository
@@ -22,7 +23,7 @@ class SettingsViewModelPlayTimeTest {
     private val playTime = FakePlayTimeRepository()
 
     private fun TestScope.start(): SettingsViewModel {
-        val viewModel = SettingsViewModel(FakeSettingsRepository(), FakeWordRepository(), playTime)
+        val viewModel = SettingsViewModel(FakeSettingsRepository(), FakeWordRepository(), playTime, FakeContentRepository())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.settings.collect {}
         }

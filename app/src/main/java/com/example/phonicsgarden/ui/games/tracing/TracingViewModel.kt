@@ -94,8 +94,7 @@ class TracingViewModel @Inject constructor(
     /** Sounds the child knows least come first (stable sort keeps the shuffle within a box). */
     private suspend fun buildTargets(): List<Grapheme> {
         val boxes = progressRepository.masteryBoxes()
-        val ordered = wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }
-        return SoundSelection.fillRound(ordered, ROUND_LENGTH)
+        return SoundSelection.roundTargets(wanted, boxes, ROUND_LENGTH)
     }
 
     private fun showLetter() {

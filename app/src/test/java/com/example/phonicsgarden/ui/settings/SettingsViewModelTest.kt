@@ -2,6 +2,7 @@ package com.example.phonicsgarden.ui.settings
 
 import com.example.phonicsgarden.data.repository.AppSettings
 import com.example.phonicsgarden.data.repository.SettingsRepository
+import com.example.phonicsgarden.testutil.FakeContentRepository
 import com.example.phonicsgarden.testutil.FakePlayTimeRepository
 import com.example.phonicsgarden.testutil.FakeWordRepository
 import com.example.phonicsgarden.testutil.MainDispatcherRule
@@ -48,7 +49,7 @@ class SettingsViewModelTest {
 
     @Test
     fun setSoundEnabled_updatesRepositoryAndState() = runTest {
-        val viewModel = SettingsViewModel(fakeRepository, FakeWordRepository(), FakePlayTimeRepository())
+        val viewModel = SettingsViewModel(fakeRepository, FakeWordRepository(), FakePlayTimeRepository(), FakeContentRepository())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.settings.collect {}
         }
@@ -61,7 +62,7 @@ class SettingsViewModelTest {
 
     @Test
     fun setReducedMotion_updatesRepositoryAndState() = runTest {
-        val viewModel = SettingsViewModel(fakeRepository, FakeWordRepository(), FakePlayTimeRepository())
+        val viewModel = SettingsViewModel(fakeRepository, FakeWordRepository(), FakePlayTimeRepository(), FakeContentRepository())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.settings.collect {}
         }
@@ -74,7 +75,7 @@ class SettingsViewModelTest {
 
     @Test
     fun setDarkModeEnabled_updatesRepositoryAndState() = runTest {
-        val viewModel = SettingsViewModel(fakeRepository, FakeWordRepository(), FakePlayTimeRepository())
+        val viewModel = SettingsViewModel(fakeRepository, FakeWordRepository(), FakePlayTimeRepository(), FakeContentRepository())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.settings.collect {}
         }

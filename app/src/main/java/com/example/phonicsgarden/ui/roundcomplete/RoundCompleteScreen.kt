@@ -27,6 +27,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -71,7 +72,7 @@ fun RoundCompleteContent(correct: Int, total: Int, limitReached: Boolean, onDone
             modifier = Modifier.padding(horizontal = 16.dp)
         ) {
             Text(
-                text = if (limitReached) "Time for Rest! 🌙" else "Great Job!",
+                text = stringResource(if (limitReached) R.string.round_time_for_rest else R.string.round_great_job),
                 modifier = Modifier.padding(horizontal = 28.dp, vertical = 10.dp),
                 style = MaterialTheme.typography.headlineMedium,
                 color = Color.White,
@@ -111,18 +112,14 @@ fun RoundCompleteContent(correct: Int, total: Int, limitReached: Boolean, onDone
 
                 if (total > 0) {
                     Text(
-                        "You got $correct of $total on the first try.",
+                        stringResource(R.string.round_you_got, correct, total),
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center
                     )
                 }
                 Text(
-                    text = if (limitReached) {
-                        "That's all the playing for today. Your garden will be here tomorrow!"
-                    } else {
-                        "Time for a little break, or play again soon."
-                    },
+                    text = stringResource(if (limitReached) R.string.round_limit_message else R.string.round_break_message),
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -139,7 +136,7 @@ fun RoundCompleteContent(correct: Int, total: Int, limitReached: Boolean, onDone
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text("🌱", fontSize = 20.sp)
-                        Text("Back to the garden", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.round_complete_back_to_the_garden), fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

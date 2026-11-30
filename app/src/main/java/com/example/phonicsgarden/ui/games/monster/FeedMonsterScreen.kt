@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.games.monster
 
+import com.example.phonicsgarden.ui.theme.Gold
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.animateFloatAsState
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -93,37 +95,38 @@ fun FeedMonsterScreen(
             stars = state.correctCount
         )
 
-        Text("👾 Feed the Monster", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.feed_monster_feed_the_monster), style = MaterialTheme.typography.headlineMedium)
 
         if (state.noContent) {
-            Text("No words to play with yet.", textAlign = TextAlign.Center)
+            Text(stringResource(R.string.feed_monster_no_words_to_play_with_yet), textAlign = TextAlign.Center)
             return@Column
         }
 
         OutlinedButton(onClick = viewModel::replayPrompt) {
-            Text("🔊 Hear it again", fontSize = 20.sp)
+            Text(stringResource(R.string.bubble_pop_hear_it_again), fontSize = 20.sp)
         }
 
+        val monsterDescription = stringResource(R.string.feed_monster_a_hungry_monster)
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(180.dp)
                 .onGloballyPositioned { monsterBounds = it.boundsInRoot() }
                 .graphicsLayer { scaleX = monsterScale; scaleY = monsterScale }
-                .clearAndSetSemantics { contentDescription = "A hungry monster" }
+                .clearAndSetSemantics { contentDescription = monsterDescription }
         ) {
             Image(
                 painter = painterResource(id = R.drawable.monster),
-                contentDescription = "A hungry monster",
+                contentDescription = stringResource(R.string.feed_monster_a_hungry_monster),
                 modifier = Modifier.fillMaxSize()
             )
         }
 
         Text(
             text = when (state.feedback) {
-                Feedback.CORRECT -> "Yum yum! 😋"
-                Feedback.TRY_AGAIN -> "Hmm, not that one. Try another! 💛"
-                null -> "Drag or tap a picture to feed me!"
+                Feedback.CORRECT -> stringResource(R.string.monster_correct)
+                Feedback.TRY_AGAIN -> stringResource(R.string.monster_try_again)
+                null -> stringResource(R.string.monster_prompt)
             },
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
@@ -183,7 +186,7 @@ private fun PictureCard(
     Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(3.dp, Color(0xFFFFC83D)),
+        border = BorderStroke(3.dp, Gold),
         tonalElevation = 0.dp,
         shadowElevation = if (dragging) 12.dp else 4.dp,
         modifier = Modifier
@@ -203,7 +206,7 @@ private fun PictureCard(
                     onDragCancel = { release() }
                 )
             }
-            .clickable(enabled = enabled, onClickLabel = "Feed $word to the monster") { latestOnFed() }
+            .clickable(enabled = enabled, onClickLabel = stringResource(R.string.monster_feed_word, word)) { latestOnFed() }
             .semantics(mergeDescendants = true) { contentDescription = word }
     ) {
         Column(

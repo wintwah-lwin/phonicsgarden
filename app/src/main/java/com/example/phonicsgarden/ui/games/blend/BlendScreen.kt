@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.games.blend
 
+import com.example.phonicsgarden.ui.theme.Gold
+import com.example.phonicsgarden.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -31,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -40,7 +43,6 @@ import com.example.phonicsgarden.ui.components.ChunkyCard
 import com.example.phonicsgarden.ui.components.GameTopBar
 import com.example.phonicsgarden.ui.games.Feedback
 
-private val Gold = Color(0xFFFFC83D)
 private val Green = Color(0xFF2EA85A)
 private val SoftOrange = Color(0xFFFF9F43)
 
@@ -89,21 +91,21 @@ fun BlendContent(
             stars = state.correctCount
         )
 
-        Text("Sound it out!", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.blend_sound_it_out), style = MaterialTheme.typography.headlineMedium)
 
         val challenge = state.challenge ?: return@Column
 
         WordCard(challenge = challenge, activeSound = state.activeSound, reducedMotion = state.reducedMotion)
 
         Button(onClick = onReplay) {
-            Text("🔊 Hear it again", fontSize = 20.sp)
+            Text(stringResource(R.string.bubble_pop_hear_it_again), fontSize = 20.sp)
         }
 
         Text(
             text = when (state.feedback) {
-                Feedback.CORRECT -> "Yes! ${challenge.sounds.joinToString("-")} says ${challenge.word}! 🎉"
-                Feedback.TRY_AGAIN -> "Hmm, listen again. You can do it! 💛"
-                null -> "Which picture is it?"
+                Feedback.CORRECT -> stringResource(R.string.blend_correct, challenge.sounds.joinToString("-"), challenge.word)
+                Feedback.TRY_AGAIN -> stringResource(R.string.blend_try_again)
+                null -> stringResource(R.string.blend_prompt)
             },
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center

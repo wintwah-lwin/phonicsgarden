@@ -1,8 +1,10 @@
 package com.example.phonicsgarden.ui.stories
 
+import com.example.phonicsgarden.data.local.PhonicsStory
 import com.example.phonicsgarden.data.local.SeedStories
 import com.example.phonicsgarden.data.repository.AppSettings
 import com.example.phonicsgarden.engine.StoryText
+import com.example.phonicsgarden.testutil.FakeContentRepository
 import com.example.phonicsgarden.testutil.FakeSettingsRepository
 import com.example.phonicsgarden.testutil.MainDispatcherRule
 import com.example.phonicsgarden.util.Speaker
@@ -31,8 +33,10 @@ class StoryGardenViewModelTest {
 
     private val speaker = RecordingSpeaker()
 
+    private val content = FakeContentRepository()
+
     private fun viewModel(sound: Boolean = true) =
-        StoryGardenViewModel(FakeSettingsRepository(AppSettings(soundEnabled = sound)), speaker)
+        StoryGardenViewModel(FakeSettingsRepository(AppSettings(soundEnabled = sound)), speaker, content)
 
     private val firstStory = SeedStories.stories.first() // "Pat sat on a mat." and more
     private val wordCount = StoryText.words(firstStory.sentences).size
@@ -235,5 +239,45 @@ class StoryGardenViewModelTest {
 
         assertTrue(speaker.spoken.isEmpty())
         assertEquals(wordCount - 1, vm.state.value.current)
+    }
+
+    @Test
+    fun downloadedStories_appearInTheListAlongsideTheBuiltInOnes() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        val downloaded = PhonicsStory(101, "Sam and the Ant", 1, "🐜", "Phase 1 story", listOf("Sam sat in the sun."), listOf("🧒☀️"))
+
+        content.storiesFlow.value = SeedStories.stories + downloaded
+        advanceUntilIdle()
+
+        assertTrue(downloaded in vm.state.value.stories)
+        assertEquals(SeedStories.stories.size + 1, vm.state.value.stories.size)
+    }
+
+    @Test
+    fun aDownloadedStory_canBeSelectedAndRead() = runTest {
+        val vm = viewModel()
+        val downloaded = PhonicsStory(101, "Sam and the Ant", 1, "🐜", "Phase 1 story", listOf("Sam sat in the sun."), emptyList())
+        content.storiesFlow.value = SeedStories.stories + downloaded
+        advanceUntilIdle()
+
+        vm.selectStory(downloaded)
+        vm.onWordTapped(0)
+
+        assertEquals(downloaded, vm.state.value.selectedStory)
+        assertEquals("Sam", speaker.spoken.last())
+    }
+
+    @Test
+    fun theStoryBeingReadStaysSelected_whenTheListChanges() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        val second = SeedStories.stories[1]
+        vm.selectStory(second)
+
+        content.storiesFlow.value = SeedStories.stories.reversed()
+        advanceUntilIdle()
+
+        assertEquals(second, vm.state.value.selectedStory)
     }
 }

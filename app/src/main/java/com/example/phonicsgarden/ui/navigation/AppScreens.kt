@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.navigation
 
+import androidx.compose.ui.res.stringResource
+import com.example.phonicsgarden.R
 import androidx.compose.runtime.Composable
 import com.example.phonicsgarden.ui.games.blend.BlendScreen
 import com.example.phonicsgarden.ui.games.bubble.BubblePopScreen
@@ -30,11 +32,11 @@ fun AppScreen(route: Any, nav: AppNavigator) {
         )
         is SoundPicker -> SoundPickerScreen(
             gameTitle = when (route.game) {
-                GameKind.BUBBLE_POP -> "🫧 Bubble Pop"
-                GameKind.FEED_MONSTER -> "👾 Feed the Monster"
-                GameKind.TRACING -> "✏️ Tracing Garden"
-                GameKind.SOUND_IT_OUT -> "🔊 Sound It Out"
-                GameKind.SOUND_MATCH -> "🐦 Sound Match"
+                GameKind.BUBBLE_POP -> stringResource(R.string.picker_title_bubble_pop)
+                GameKind.FEED_MONSTER -> stringResource(R.string.picker_title_feed_monster)
+                GameKind.TRACING -> stringResource(R.string.picker_title_tracing)
+                GameKind.SOUND_IT_OUT -> stringResource(R.string.picker_title_sound_it_out)
+                GameKind.SOUND_MATCH -> stringResource(R.string.picker_title_sound_match)
             },
             // Blending uses plain letters only; digraphs and long vowels come later.
             lettersOnly = route.game == GameKind.SOUND_IT_OUT,

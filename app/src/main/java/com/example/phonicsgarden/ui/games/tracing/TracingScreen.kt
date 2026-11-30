@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.games.tracing
 
+import com.example.phonicsgarden.ui.components.describedAs
+import com.example.phonicsgarden.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -46,6 +48,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,18 +92,18 @@ fun TracingScreen(
             stars = state.correctCount
         )
 
-        Text("✏️ Tracing Garden", style = MaterialTheme.typography.headlineMedium)
+        Text(stringResource(R.string.tracing_tracing_garden), style = MaterialTheme.typography.headlineMedium)
 
         if (state.noContent) {
-            Text("No letters to trace yet.", textAlign = TextAlign.Center)
+            Text(stringResource(R.string.tracing_no_letters_to_trace_yet), textAlign = TextAlign.Center)
             return@Column
         }
 
         Text(
             text = when (state.feedback) {
-                Feedback.CORRECT -> "Beautiful writing! 🌟"
-                Feedback.TRY_AGAIN -> "Nearly! Follow the dots from the start 💛"
-                null -> "Trace the letter: ${state.letter}"
+                Feedback.CORRECT -> stringResource(R.string.tracing_correct)
+                Feedback.TRY_AGAIN -> stringResource(R.string.tracing_try_again)
+                null -> stringResource(R.string.tracing_prompt, state.letter)
             },
             style = MaterialTheme.typography.titleLarge,
             textAlign = TextAlign.Center
@@ -128,11 +131,11 @@ fun TracingScreen(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = viewModel::replayPrompt) { Text("🔊 Hear it", fontSize = 18.sp) }
+            OutlinedButton(onClick = viewModel::replayPrompt) { Text(stringResource(R.string.tracing_hear_it), fontSize = 18.sp) }
             OutlinedButton(onClick = viewModel::startAgain, enabled = !state.locked) {
-                Text("Start again", fontSize = 18.sp)
+                Text(stringResource(R.string.tracing_start_again), fontSize = 18.sp)
             }
-            TextButton(onClick = viewModel::skip, enabled = !state.locked) { Text("Skip", fontSize = 18.sp) }
+            TextButton(onClick = viewModel::skip, enabled = !state.locked) { Text(stringResource(R.string.tracing_skip), fontSize = 18.sp) }
         }
     }
 }
@@ -173,7 +176,7 @@ private fun TracingCanvas(
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(28.dp))
             .border(3.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(28.dp))
             .onSizeChanged { canvasSize = it }
-            .semantics { contentDescription = "Drawing area. Trace the letter $letter with your finger." }
+            .describedAs(stringResource(R.string.tracing_drawing_area, letter))
             .pointerInput(locked, key) {
                 if (locked) return@pointerInput
                 detectDragGestures(

@@ -87,8 +87,7 @@ class BubblePopViewModel @Inject constructor(
     /** Sounds the child knows least come first (stable sort keeps the shuffle within a box). */
     private suspend fun buildTargets(): List<Grapheme> {
         val boxes = progressRepository.masteryBoxes()
-        val ordered = wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }
-        return SoundSelection.fillRound(ordered, ROUND_LENGTH)
+        return SoundSelection.roundTargets(wanted, boxes, ROUND_LENGTH)
     }
 
     private fun showChallenge() {
@@ -136,9 +135,7 @@ class BubblePopViewModel @Inject constructor(
                     endless -> {
                         // Endless play: start a fresh round of sounds, without repeating the last one first.
                         val last = targets.last()
-                        targets = buildTargets().let { next ->
-                            if (next.size > 1 && next.first().id == last.id) next.drop(1) + next.first() else next
-                        }
+                        targets = SoundSelection.avoidRepeat(last, buildTargets())
                         index = 0
                         showChallenge()
                     }

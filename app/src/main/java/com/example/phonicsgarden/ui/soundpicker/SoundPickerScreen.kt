@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.soundpicker
 
+import com.example.phonicsgarden.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -90,7 +92,7 @@ fun SoundPickerContent(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            TextButton(onClick = onBack) { Text("‹ Back") }
+            TextButton(onClick = onBack) { Text(stringResource(R.string.sound_picker_back)) }
             Text(
                 gameTitle,
                 style = MaterialTheme.typography.headlineMedium,
@@ -98,7 +100,7 @@ fun SoundPickerContent(
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                "Choose the sounds to practise. Tap a sound to hear it, tap again to leave it out.",
+                stringResource(R.string.sound_picker_choose_the_sounds_to_practise_tap),
                 style = MaterialTheme.typography.bodyLarge
             )
             // Separate modes: plain letters, digraphs (sh, ch ...) and long vowels (ā, ē ...).
@@ -117,14 +119,14 @@ fun SoundPickerContent(
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onSelectAll) { Text("Select all") }
-                TextButton(onClick = onClear) { Text("Clear") }
+                TextButton(onClick = onSelectAll) { Text(stringResource(R.string.sound_picker_select_all)) }
+                TextButton(onClick = onClear) { Text(stringResource(R.string.sound_picker_clear)) }
             }
 
             // Quick picks: the usual teaching order, for a grown-up who wants a gentle start.
             if (state.presets.size > 1) {
                 Text(
-                    "Quick picks",
+                    stringResource(R.string.sound_picker_quick_picks),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.secondary
@@ -135,7 +137,7 @@ fun SoundPickerContent(
                 ) {
                     state.presets.forEach { preset ->
                         OutlinedButton(onClick = { onSelectPreset(preset) }) {
-                            Text("Set ${preset.phase}: ${preset.letters.joinToString(" ")}")
+                            Text(stringResource(R.string.sound_picker_set, preset.phase, preset.letters.joinToString(" ")))
                         }
                     }
                 }
@@ -154,7 +156,7 @@ fun SoundPickerContent(
                         color = MaterialTheme.colorScheme.secondary
                     )
                     PickerChip(
-                        label = "All",
+                        label = stringResource(R.string.sound_picker_all),
                         selected = allOn,
                         onToggle = { onToggleGroup(group.group) },
                         small = true
@@ -187,12 +189,12 @@ fun SoundPickerContent(
             FilterChip(
                 selected = !state.endless,
                 onClick = { onSetEndless(false) },
-                label = { Text("Round of 10", fontSize = 16.sp) }
+                label = { Text(stringResource(R.string.sound_picker_round_of_10), fontSize = 16.sp) }
             )
             FilterChip(
                 selected = state.endless,
                 onClick = { onSetEndless(true) },
-                label = { Text("Endless ♾️", fontSize = 16.sp) }
+                label = { Text(stringResource(R.string.sound_picker_endless), fontSize = 16.sp) }
             )
         }
 
@@ -209,11 +211,11 @@ fun SoundPickerContent(
                     .fillMaxWidth()
                     .defaultMinSize(minHeight = 56.dp)
             ) {
-                Text("Let's play!", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.sound_picker_let_s_play), fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Text(
-                if (state.canStart) "${state.selected.size} of ${state.totalCount} sounds chosen"
-                else "Pick at least one sound",
+                if (state.canStart) stringResource(R.string.sound_picker_chosen, state.selected.size, state.totalCount)
+                else stringResource(R.string.sound_picker_pick_one),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.align(Alignment.CenterHorizontally)
             )

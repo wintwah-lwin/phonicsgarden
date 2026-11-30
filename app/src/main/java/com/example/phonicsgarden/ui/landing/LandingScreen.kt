@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.landing
 
+import com.example.phonicsgarden.ui.theme.Gold
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -35,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -91,15 +93,15 @@ fun LandingContent(
 
         GardenProgressCard(garden)
 
-        Text("Pick a game", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.landing_pick_a_game), style = MaterialTheme.typography.titleLarge)
 
         // Two tiles per row on a phone, like a grid of big picture buttons.
         // Flashcards, stories and the soundboard live on the Learn tab: they are not games.
         GameRow {
             GameTile(
                 cover = R.drawable.cover_bubble_pop,
-                title = "Bubble Pop",
-                subtitle = "Hear a sound and pop the letter",
+                title = stringResource(R.string.landing_bubble_pop),
+                subtitle = stringResource(R.string.landing_hear_a_sound_and_pop_the),
                 accent = Color(0xFF4FC3F7),
                 enabled = playing,
                 onClick = onBubblePop,
@@ -107,8 +109,8 @@ fun LandingContent(
             )
             GameTile(
                 cover = R.drawable.monster, // cover: res/drawable/monster.png
-                title = "Feed the Monster",
-                subtitle = "Feed me words that start with a sound",
+                title = stringResource(R.string.landing_feed_the_monster),
+                subtitle = stringResource(R.string.landing_feed_me_words_that_start_with),
                 accent = Color(0xFFB388FF),
                 enabled = playing,
                 onClick = onFeedMonster,
@@ -119,17 +121,17 @@ fun LandingContent(
         GameRow {
             GameTile(
                 cover = R.drawable.cover_tracing,
-                title = "Tracing Garden",
-                subtitle = "Trace a letter and watch it bloom",
-                accent = Color(0xFFFFC83D),
+                title = stringResource(R.string.landing_tracing_garden),
+                subtitle = stringResource(R.string.landing_trace_a_letter_and_watch_it),
+                accent = Gold,
                 enabled = playing,
                 onClick = onTracing,
                 modifier = Modifier.weight(1f)
             )
             GameTile(
                 cover = R.drawable.cover_sound_it_out,
-                title = "Sound It Out",
-                subtitle = "Blend the sounds, find the picture",
+                title = stringResource(R.string.landing_sound_it_out),
+                subtitle = stringResource(R.string.landing_blend_the_sounds_find_the_picture),
                 accent = Color(0xFFFF8A65),
                 enabled = playing,
                 onClick = onSoundItOut,
@@ -140,8 +142,8 @@ fun LandingContent(
         GameRow {
             GameTile(
                 cover = R.drawable.cover_sound_match,
-                title = "Sound Match",
-                subtitle = "See a letter, find its sound",
+                title = stringResource(R.string.landing_sound_match),
+                subtitle = stringResource(R.string.landing_see_a_letter_find_its_sound),
                 accent = Color(0xFF42A5F5),
                 enabled = playing,
                 onClick = onSoundMatch,
@@ -181,13 +183,13 @@ private fun Header(garden: GardenState) {
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                "Phonics Garden",
+                stringResource(R.string.landing_phonics_garden),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.onBackground
             )
             Text(
-                "Let's play and grow some sounds! 🌟",
+                stringResource(R.string.landing_let_s_play_and_grow_some),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -206,13 +208,13 @@ internal fun RestingCard() {
         contentPadding = 20.dp
     ) {
         Text(
-            "🌙 That's enough playing for today!",
+            stringResource(R.string.landing_that_s_enough_playing_for_today),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onSecondaryContainer
         )
         Text(
-            "Your garden will be waiting for you tomorrow. Great job today!",
+            stringResource(R.string.landing_your_garden_will_be_waiting_for),
             color = MaterialTheme.colorScheme.onSecondaryContainer
         )
     }
@@ -233,9 +235,9 @@ private fun GardenProgressCard(garden: GardenState) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Your Garden 🌻", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.landing_your_garden), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
-                "${garden.mastered} of ${garden.total} sounds grown",
+                stringResource(R.string.landing_sounds_grown, garden.mastered, garden.total),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )

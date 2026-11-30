@@ -1,5 +1,9 @@
 package com.example.phonicsgarden.ui.learn
 
+import com.example.phonicsgarden.ui.theme.Orange
+import com.example.phonicsgarden.ui.theme.Ink
+import com.example.phonicsgarden.ui.theme.Gold
+import com.example.phonicsgarden.ui.components.describedAs
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -30,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -41,10 +46,8 @@ import com.example.phonicsgarden.ui.landing.GameTile
 import com.example.phonicsgarden.ui.landing.RestingCard
 import com.example.phonicsgarden.ui.playtime.PlayLimitViewModel
 
-private val Gold = Color(0xFFFFC83D)
 private val VowelColor = Color(0xFFFF9B54)
 private val ConsonantColor = Color(0xFF7AD0FF)
-private val Ink = Color(0xFF3B3355)
 private const val KEYS_PER_ROW = 4
 
 /** The Learn tab: a soundboard, word flashcards and stories. None of these are games. */
@@ -83,7 +86,7 @@ fun LearnContent(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("📚 Learn", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.learn_learn), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
 
         if (playTimeUp) RestingCard()
 
@@ -93,9 +96,9 @@ fun LearnContent(
         ) {
             GameTile(
                 cover = R.drawable.cover_flashcards,
-                title = "Word Flashcards",
-                subtitle = "Tap the letters, hear the word",
-                accent = Color(0xFFFF8C42),
+                title = stringResource(R.string.learn_word_flashcards),
+                subtitle = stringResource(R.string.learn_tap_the_letters_hear_the_word),
+                accent = Orange,
                 enabled = playing,
                 onClick = onFlashcards,
                 modifier = Modifier.weight(1f),
@@ -103,8 +106,8 @@ fun LearnContent(
             )
             GameTile(
                 cover = R.drawable.cover_story_garden,
-                title = "Story Garden",
-                subtitle = "Read stories & tap words for audio",
+                title = stringResource(R.string.learn_story_garden),
+                subtitle = stringResource(R.string.learn_read_stories_tap_words_for_audio),
                 accent = Color(0xFF66D17A),
                 enabled = playing,
                 onClick = onStories,
@@ -113,11 +116,11 @@ fun LearnContent(
             )
         }
 
-        Text("🔊 Soundboard", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Text("Tap a letter to hear its sound.", style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.learn_soundboard), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.learn_tap_a_letter_to_hear_its), style = MaterialTheme.typography.bodyLarge)
         if (!state.soundEnabled) {
             Text(
-                "Sound is switched off in Settings, so the keys are quiet.",
+                stringResource(R.string.learn_sound_is_switched_off_in_settings),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error
             )
@@ -175,7 +178,7 @@ private fun SoundKey(
         modifier = modifier
             .aspectRatio(1f)
             .scale(scale)
-            .semantics { contentDescription = "Sound ${sound.letter}. Tap to hear it." }
+            .describedAs(stringResource(R.string.common_sound_tap, sound.letter))
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(

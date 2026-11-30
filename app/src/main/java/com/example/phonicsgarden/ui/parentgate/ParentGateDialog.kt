@@ -1,5 +1,6 @@
 package com.example.phonicsgarden.ui.parentgate
 
+import com.example.phonicsgarden.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.phonicsgarden.engine.MathQuestion
 import com.example.phonicsgarden.engine.ParentGateValidator
@@ -46,12 +48,12 @@ fun ParentGateDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text("Grown-Ups Only 🔒", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.parent_gate_grown_ups_only), style = MaterialTheme.typography.titleLarge)
         },
         text = {
             Column(horizontalAlignment = Alignment.Start) {
                 Text(
-                    "Please solve this math problem to continue to Parent Settings & Stats:",
+                    stringResource(R.string.parent_gate_please_solve_this_math_problem_to),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -67,13 +69,13 @@ fun ParentGateDialog(
                         answerText = it
                         showError = false
                     },
-                    label = { Text("Your answer") },
+                    label = { Text(stringResource(R.string.parent_gate_your_answer)) },
                     singleLine = true,
                     isError = showError,
                     supportingText = {
                         if (showError) {
                             Text(
-                                "Incorrect answer. Please try again.",
+                                stringResource(R.string.parent_gate_incorrect_answer_please_try_again),
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
@@ -91,12 +93,12 @@ fun ParentGateDialog(
         },
         confirmButton = {
             TextButton(onClick = { submit() }) {
-                Text("Submit")
+                Text(stringResource(R.string.parent_gate_submit))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.parent_gate_cancel))
             }
         }
     )

@@ -7,6 +7,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.example.phonicsgarden.data.local.entity.Attempt
 import com.example.phonicsgarden.data.local.entity.DailyActivity
+import com.example.phonicsgarden.data.local.entity.DownloadedFlashcard
+import com.example.phonicsgarden.data.local.entity.DownloadedStory
 import com.example.phonicsgarden.data.local.entity.Grapheme
 import com.example.phonicsgarden.data.local.entity.Mastery
 import com.example.phonicsgarden.data.local.entity.Word
@@ -113,4 +115,47 @@ interface DailyActivityDao {
 
     @Query("DELETE FROM daily_activity")
     suspend fun deleteAll()
+}
+
+@Dao
+interface StoryDao {
+    @Query("SELECT * FROM downloaded_stories ORDER BY id")
+    fun observeAll(): Flow<List<DownloadedStory>>
+
+    @Query("SELECT id FROM downloaded_stories")
+    suspend fun ids(): List<Int>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(stories: List<DownloadedStory>)
+
+    @Query("DELETE FROM downloaded_stories")
+    suspend fun deleteAll()
+
+    /** Swaps the stored set for a new one in one step, so a reader never sees half of each. */
+    @Transaction
+    suspend fun replaceAll(stories: List<DownloadedStory>) {
+        deleteAll()
+        insertAll(stories)
+    }
+}
+
+@Dao
+interface FlashcardDao {
+    @Query("SELECT * FROM downloaded_flashcards ORDER BY text")
+    fun observeAll(): Flow<List<DownloadedFlashcard>>
+
+    @Query("SELECT text FROM downloaded_flashcards")
+    suspend fun texts(): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(words: List<DownloadedFlashcard>)
+
+    @Query("DELETE FROM downloaded_flashcards")
+    suspend fun deleteAll()
+
+    @Transaction
+    suspend fun replaceAll(words: List<DownloadedFlashcard>) {
+        deleteAll()
+        insertAll(words)
+    }
 }

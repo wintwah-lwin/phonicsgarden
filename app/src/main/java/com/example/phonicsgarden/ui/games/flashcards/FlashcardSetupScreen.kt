@@ -1,5 +1,8 @@
 package com.example.phonicsgarden.ui.games.flashcards
 
+import com.example.phonicsgarden.ui.theme.Ink
+import com.example.phonicsgarden.ui.theme.Orange
+import com.example.phonicsgarden.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -16,6 +19,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,26 +34,29 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.phonicsgarden.engine.FlashcardLevel
+import com.example.phonicsgarden.engine.FlashcardWord
 import com.example.phonicsgarden.engine.FlashcardWords
 
-private val Orange = Color(0xFFFF8C42)
 private val DarkOrange = Color(0xFFD9480F)
-private val Ink = Color(0xFF3B3355)
 
 /** Choose which words to see before the flashcards start. [onStart] gets the chosen levels. */
 @Composable
 fun FlashcardSetupScreen(
     onStart: (levels: String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: FlashcardSetupViewModel = hiltViewModel()
 ) {
+    val words by viewModel.words.collectAsStateWithLifecycle()
     // Remembered across rotation as the level names.
     var chosenNames by rememberSaveable { mutableStateOf(listOf(FlashcardLevel.SHORT.name)) }
     val chosen = chosenNames.mapNotNull { name -> FlashcardLevel.entries.firstOrNull { it.name == name } }.toSet()
 
     FlashcardSetupContent(
+        words = words,
         selected = chosen,
         onToggle = { level ->
             val next = if (level in chosen) chosen - level else chosen + level
@@ -66,7 +74,9 @@ fun FlashcardSetupContent(
     selected: Set<FlashcardLevel>,
     onToggle: (FlashcardLevel) -> Unit,
     onStart: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    /** Every word on offer, built-in and downloaded; used for the counts. */
+    words: List<FlashcardWord> = FlashcardWords.all
 ) {
     Column(
         modifier = Modifier
@@ -75,27 +85,27 @@ fun FlashcardSetupContent(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TextButton(onClick = onBack) { Text("‹ Back") }
-        Text("🃏 Word Flashcards", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+        TextButton(onClick = onBack) { Text(stringResource(R.string.sound_picker_back)) }
+        Text(stringResource(R.string.flashcard_setup_word_flashcards), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
         Text(
-            "Cards come one after another, with no end. Tap a letter to hear its sound, or play the whole word.",
+            stringResource(R.string.flashcard_setup_cards_come_one_after_another_with),
             style = MaterialTheme.typography.bodyLarge
         )
 
         Text(
-            "Number of sounds",
+            stringResource(R.string.flashcard_setup_number_of_sounds),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = DarkOrange
         )
-        Text("Pick one or more.", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.flashcard_setup_pick_one_or_more), style = MaterialTheme.typography.bodyMedium)
 
         FlashcardLevel.entries.chunked(2).forEach { row ->
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 row.forEach { level ->
                     LevelChip(
                         level = level,
-                        wordCount = FlashcardWords.forLevels(setOf(level)).size,
+                        wordCount = FlashcardWords.forLevels(setOf(level), words).size,
                         selected = level in selected,
                         onClick = { onToggle(level) },
                         modifier = Modifier.weight(1f)
@@ -104,11 +114,11 @@ fun FlashcardSetupContent(
             }
         }
 
-        val total = FlashcardWords.forLevels(selected).size
-        Text("$total words to play with", style = MaterialTheme.typography.titleMedium)
+        val total = FlashcardWords.forLevels(selected, words).size
+        Text(stringResource(R.string.flashcard_setup_total_words, total), style = MaterialTheme.typography.titleMedium)
 
         Button(onClick = onStart, enabled = selected.isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
-            Text("Let's play!", fontSize = 24.sp, modifier = Modifier.padding(vertical = 6.dp))
+            Text(stringResource(R.string.sound_picker_let_s_play), fontSize = 24.sp, modifier = Modifier.padding(vertical = 6.dp))
         }
     }
 }
@@ -121,6 +131,7 @@ private fun LevelChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val chipDescription = stringResource(R.string.flashcard_setup_level_description, level.title, wordCount)
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(24.dp),
@@ -130,7 +141,7 @@ private fun LevelChip(
         modifier = modifier.semantics {
             role = Role.Checkbox
             this.selected = selected
-            contentDescription = "${level.title} sounds, $wordCount words"
+            contentDescription = chipDescription
         }
     ) {
         Column(
@@ -144,7 +155,7 @@ private fun LevelChip(
                 color = if (selected) Ink else Ink.copy(alpha = 0.6f)
             )
             Text(
-                text = "$wordCount words",
+                text = stringResource(R.string.flashcard_setup_word_count, wordCount),
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (selected) Ink else Ink.copy(alpha = 0.6f)
             )

@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.components
 
+import com.example.phonicsgarden.ui.theme.Gold
+import com.example.phonicsgarden.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,11 +51,11 @@ import kotlin.math.sin
 
 /** Shared building blocks for the "sky garden" look, so every screen feels like one app. */
 
-private val StarGold = Color(0xFFFFC83D)
+private val StarGold = Gold
 private val StarGoldEdge = Color(0xFFE8A200)
 private val StarEmpty = Color(0xFFD6E6F2)
 private val StarEmptyEdge = Color(0xFFB8CEDF)
-private val SegmentActive = Color(0xFFFFC83D)
+private val SegmentActive = Gold
 
 /** A soft sky gradient with a few still clouds (they never move, so nothing distracts a child). */
 @Composable
@@ -170,6 +173,9 @@ fun RoundIconButton(
     }
 }
 
+/** Sets a screen-reader description from an already-resolved string (usable inside a modifier chain). */
+fun Modifier.describedAs(text: String): Modifier = this.semantics { contentDescription = text }
+
 /** One short bar per question: done = green, current = yellow, still to come = pale blue. */
 @Composable
 fun SegmentedProgress(current: Int, total: Int, modifier: Modifier = Modifier) {
@@ -177,7 +183,7 @@ fun SegmentedProgress(current: Int, total: Int, modifier: Modifier = Modifier) {
     val done = MaterialTheme.colorScheme.primary
     val todo = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
     Row(
-        modifier = modifier.semantics { contentDescription = "Question $current of $total" },
+        modifier = modifier.describedAs(stringResource(R.string.garden_question_of, current, total)),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         for (index in 1..total) {
@@ -216,17 +222,17 @@ fun GameTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        RoundIconButton(label = "✕", description = "Leave the game", onClick = onExit)
+        RoundIconButton(label = "✕", description = stringResource(R.string.garden_leave_the_game), onClick = onExit)
         if (endless) {
             // Endless play has no end, so there is no progress bar: just a happy star count.
             Spacer(Modifier.weight(1f))
-            StatPill(emoji = "♾️", text = "Endless")
+            StatPill(emoji = "♾️", text = stringResource(R.string.garden_endless))
             StatPill(emoji = "⭐", text = "$stars")
         } else if (total > 0) {
             SegmentedProgress(current = current, total = total, modifier = Modifier.weight(1f))
             Surface(shape = RoundedCornerShape(12.dp), color = SegmentActive) {
                 Text(
-                    "$current of $total",
+                    stringResource(R.string.garden_progress_of, current, total),
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     style = MaterialTheme.typography.labelLarge,
                     color = Color(0xFF3B2300)
@@ -242,7 +248,7 @@ fun GameTopBar(
 @Composable
 fun StarRow(filled: Int, count: Int = 3, starSize: Dp = 64.dp, modifier: Modifier = Modifier) {
     Row(
-        modifier = modifier.semantics { contentDescription = "$filled of $count stars" },
+        modifier = modifier.describedAs(stringResource(R.string.garden_stars_of, filled, count)),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

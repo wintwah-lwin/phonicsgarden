@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.navigation
 
+import androidx.compose.ui.res.stringResource
+import com.example.phonicsgarden.R
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
@@ -59,10 +61,10 @@ fun AppNavHost() {
     PlayTimeEffects(current = backStackEntry, navigator = navigator)
 
     val items = listOf(
-        TopLevelItem("Garden", Landing, Icons.Default.Home, destination?.hasRoute<Landing>() == true),
-        TopLevelItem("Learn", Learn, null, destination?.hasRoute<Learn>() == true, emoji = "📚"),
-        TopLevelItem("Progress", Stats, Icons.Default.Star, destination?.hasRoute<Stats>() == true),
-        TopLevelItem("Settings", Settings, Icons.Default.Settings, destination?.hasRoute<Settings>() == true)
+        TopLevelItem(stringResource(R.string.nav_garden), Landing, Icons.Default.Home, destination?.hasRoute<Landing>() == true),
+        TopLevelItem(stringResource(R.string.nav_learn), Learn, null, destination?.hasRoute<Learn>() == true, emoji = "📚"),
+        TopLevelItem(stringResource(R.string.nav_progress), Stats, Icons.Default.Star, destination?.hasRoute<Stats>() == true),
+        TopLevelItem(stringResource(R.string.nav_settings), Settings, Icons.Default.Settings, destination?.hasRoute<Settings>() == true)
     )
     // Re-lock the parent gate as soon as the adult leaves Progress/Settings, so a child who
     // picks the device up cannot walk straight back in.

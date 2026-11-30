@@ -4,8 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.repository.ActivityRepository
+import com.example.phonicsgarden.data.repository.ContentRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.engine.FlashcardWord
+import com.example.phonicsgarden.engine.FlashcardLevel
 import com.example.phonicsgarden.engine.FlashcardWords
 import com.example.phonicsgarden.engine.SliderTrack
 import com.example.phonicsgarden.util.Speaker
@@ -48,11 +50,14 @@ class FlashcardsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val speaker: Speaker,
     private val activityRepository: ActivityRepository,
+    private val contentRepository: ContentRepository,
     savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
-    private val pool: List<FlashcardWord> =
-        FlashcardWords.forLevels(FlashcardWords.decode(savedStateHandle.get<String>(ARG_LEVELS)))
+    private val levels: Set<FlashcardLevel> = FlashcardWords.decode(savedStateHandle.get<String>(ARG_LEVELS))
+
+    /** The words to draw from: built-in plus downloaded, for the chosen levels. Filled in when the cards start. */
+    private var pool: List<FlashcardWord> = emptyList()
 
     private val _state = MutableStateFlow(FlashcardsState())
     val state: StateFlow<FlashcardsState> = _state.asStateFlow()
@@ -77,6 +82,9 @@ class FlashcardsViewModel @Inject constructor(
             val settings = settingsRepository.settings.first()
             soundEnabled = settings.soundEnabled
             _state.update { it.copy(reducedMotion = settings.reducedMotion) }
+            // If the chosen levels somehow match nothing, fall back to every built-in word rather than showing nothing.
+            pool = FlashcardWords.forLevels(levels, contentRepository.observeFlashcardWords().first())
+                .ifEmpty { FlashcardWords.all }
             next()
         }
     }

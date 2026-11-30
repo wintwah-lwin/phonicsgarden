@@ -97,4 +97,15 @@ object SoundSelection {
     /** Repeats [items] in order until there are [length] of them (so one chosen sound still plays a full round). */
     fun <T> fillRound(items: List<T>, length: Int): List<T> =
         if (items.isEmpty()) emptyList() else List(length) { items[it % items.size] }
+
+    /**
+     * One round of targets: the sounds the child knows least come first (the shuffle is kept
+     * within a mastery box because the sort is stable), repeated to fill [length].
+     */
+    fun roundTargets(wanted: List<Grapheme>, boxes: Map<Long, Int>, length: Int): List<Grapheme> =
+        fillRound(wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }, length)
+
+    /** In endless play a fresh round never opens with the sound that just ended the last one. */
+    fun avoidRepeat(last: Grapheme, next: List<Grapheme>): List<Grapheme> =
+        if (next.size > 1 && next.first().id == last.id) next.drop(1) + next.first() else next
 }

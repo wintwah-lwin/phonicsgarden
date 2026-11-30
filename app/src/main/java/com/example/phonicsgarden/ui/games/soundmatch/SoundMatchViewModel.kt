@@ -99,8 +99,7 @@ class SoundMatchViewModel @Inject constructor(
     /** Sounds the child knows least come first. */
     private suspend fun buildTargets(): List<Grapheme> {
         val boxes = progressRepository.masteryBoxes()
-        val ordered = wanted.shuffled().sortedBy { boxes[it.id] ?: 0 }
-        return SoundSelection.fillRound(ordered, ROUND_LENGTH)
+        return SoundSelection.roundTargets(wanted, boxes, ROUND_LENGTH)
     }
 
     private fun showChallenge() {
@@ -163,9 +162,7 @@ class SoundMatchViewModel @Inject constructor(
                     index < targets.size -> showChallenge()
                     endless -> {
                         val last = targets.last()
-                        targets = buildTargets().let { next ->
-                            if (next.size > 1 && next.first().id == last.id) next.drop(1) + next.first() else next
-                        }
+                        targets = SoundSelection.avoidRepeat(last, buildTargets())
                         index = 0
                         showChallenge()
                     }

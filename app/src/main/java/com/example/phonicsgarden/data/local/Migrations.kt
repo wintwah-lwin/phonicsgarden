@@ -58,4 +58,32 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+/**
+ * Version 3 -> 4: online content. Adds `downloaded_stories` and `downloaded_flashcards`, which hold
+ * the extra stories and flashcard words fetched from the content packs so they work offline.
+ * Both start empty; nothing existing is touched.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `downloaded_stories` (" +
+                "`id` INTEGER NOT NULL, " +
+                "`title` TEXT NOT NULL, " +
+                "`phase` INTEGER NOT NULL, " +
+                "`emoji` TEXT NOT NULL, " +
+                "`description` TEXT NOT NULL, " +
+                "`sentences` TEXT NOT NULL, " +
+                "`pictures` TEXT NOT NULL, " +
+                "PRIMARY KEY(`id`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `downloaded_flashcards` (" +
+                "`text` TEXT NOT NULL, " +
+                "`units` TEXT NOT NULL, " +
+                "`emoji` TEXT NOT NULL, " +
+                "PRIMARY KEY(`text`))"
+        )
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
