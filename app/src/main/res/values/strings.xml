@@ -163,11 +163,11 @@
     <string name="stats_30_days">30 days</string>
     <string name="stats_7_days">7 days</string>
     <string name="stats_all_sounds">All sounds</string>
-    <string name="stats_answers_so_far">%1$d answers so far, %2$d%%%% correct</string>
+    <string name="stats_answers_so_far">%1$d answers so far, %2$d%% correct</string>
     <string name="stats_by_activity">By activity</string>
     <string name="stats_chart_description">Answers and sounds heard in the last %1$d days. %2$s</string>
     <string name="stats_data_stays_on_this_device_only">Data stays on this device only.</string>
-    <string name="stats_game_answers">%1$d answers, %2$d%%%% correct</string>
+    <string name="stats_game_answers">%1$d answers, %2$d%% correct</string>
     <string name="stats_growing">Growing 🌱</string>
     <string name="stats_grown">Grown 🌸</string>
     <string name="stats_lock_gate">Lock Gate</string>
