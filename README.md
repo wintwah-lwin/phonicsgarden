@@ -1,21 +1,21 @@
-# Phonics Garden 🌱
+# Phonics Garden
 
 An Android app that helps children aged about 3–6 learn letter sounds. Short games, a soundboard,
 word flashcards and read-along stories, wrapped in a calm sky-and-garden theme. Every sound a child
 masters grows a flower.
 
-Built for **CP3406 / CP5307 Assignment 3** with Kotlin, Jetpack Compose and Material 3.
+Built for **CP3406 Assignment 3** with Kotlin, Jetpack Compose and Material 3.
 
 [![CI](https://github.com/wintwah-lwin/phonicsgarden/actions/workflows/ci.yml/badge.svg)](https://github.com/wintwah-lwin/phonicsgarden/actions/workflows/ci.yml)
 
 ## What's in the app
 
-| Tab | What the child (or grown-up) does |
+| Tab | What the child does |
 |---|---|
 | **Garden** | The home page: flowers show progress, and five games are one tap away. Before each game the child picks which sounds to practise (letters, digraphs such as *sh*, or long vowels) and whether play is a 10-question round or **Endless**. |
 | **Learn** | Not games, so nothing is scored: a **Soundboard** of all 39 sounds, **Flashcards** with levels (short CVC words up to long-vowel words), and **Story Garden** read-alongs. |
-| **Progress** 🔒 | For grown-ups: accuracy, which sounds to practise next, a **7 / 30 day history**, and a breakdown by activity. |
-| **Settings** 🔒 | Phonics phase, sound, Reduce motion, daily play limit, word-pack download, and a "What we store" privacy screen with a confirmed delete. |
+| **Progress** | For grown-ups: accuracy, which sounds to practise next, a **7 / 30 day history**, and a breakdown by activity. |
+| **Settings** | Phonics phase, sound, Reduce motion, daily play limit, word-pack download, and a "What we store" privacy screen with a confirmed delete. |
 
 **Games:** Bubble Pop (hear a sound, pop the letter), Feed the Monster (hear a sound, feed the matching
 picture), Tracing Garden (trace letters in stroke order), Sound It Out (hear *p… i… n*, pick the
@@ -131,9 +131,7 @@ digraphs and long vowels, Sound It Out, Sound Match, flashcards, Learn tab, blen
 
 ## Use of AI
 
-> **To be completed by the author before submission.** Describe which tools were used, for what
-> (for example drafting code and tests, generating illustrations), what was changed or rejected, and how
-> the output was checked. The assignment's AI-use declaration must match this.
+> **Claude Sonnet 5.5 and Gemini 3.6 Flash were used to aid image generation, bug fixing and GUI testing.
 
 ## Credits
 
