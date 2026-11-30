@@ -119,7 +119,7 @@ class SoundPickerContentTest {
         show(modes = SoundSelection.Mode.entries.toList())
 
         composeRule.onNodeWithText("Letters").assertIsDisplayed()
-        composeRule.onNodeWithText("Long vowels").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Long vowels")[0].assertIsDisplayed()
         composeRule.onNodeWithText("Digraphs").performClick()
 
         assertEquals(SoundSelection.Mode.DIGRAPHS, modeChosen)

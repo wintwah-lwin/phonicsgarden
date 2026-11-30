@@ -89,6 +89,10 @@ jobs:
           api-level: 30
           arch: x86_64
           target: google_apis
+          # A tablet-sized screen, so the tests do not depend on how far down the page a button sits.
+          profile: pixel_c
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
           script: gradle connectedDebugAndroidTest --stacktrace --console=plain
 
