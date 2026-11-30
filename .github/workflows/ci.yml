@@ -27,13 +27,13 @@ jobs:
           gradle-version: 8.13
 
       - name: Unit tests with coverage
-        run: gradle testDebugUnitTest createDebugUnitTestCoverageReport --stacktrace
+        run: ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --stacktrace
 
       - name: Lint
-        run: gradle lintDebug
+        run: ./gradlew lintDebug
 
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: ./gradlew assembleDebug
 
       - name: Keep the reports
         if: always()
@@ -78,11 +78,12 @@ jobs:
       - name: Run instrumented tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 29
           arch: x86_64
-          target: google_apis
+          target: default
           disable-animations: true
-          script: gradle connectedDebugAndroidTest --stacktrace
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio
+          script: ./gradlew connectedDebugAndroidTest --stacktrace
 
       - name: Keep the reports
         if: always()
