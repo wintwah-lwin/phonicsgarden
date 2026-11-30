@@ -55,7 +55,7 @@ class SettingsContentTest {
     @Test
     fun explainsThatAllLettersAreAlwaysAvailable() {
         showSettings()
-        composeRule.onNodeWithText("All 26 letters are always available", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("All 26 letters are always available", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -68,7 +68,8 @@ class SettingsContentTest {
     @Test
     fun reduceMotionSwitch_reportsTheNewValue() {
         showSettings(AppSettings(reducedMotion = false))
-        composeRule.onAllNodes(isToggleable())[1].performClick()
+        // Switches in order: sound, dark mode, reduce motion, word families.
+        composeRule.onAllNodes(isToggleable())[2].performScrollTo().performClick()
         assertEquals(true, motionValue)
     }
 
@@ -96,21 +97,21 @@ class SettingsContentTest {
     @Test
     fun choosingADailyLimit_reportsIt() {
         showSettings()
-        composeRule.onNodeWithText("10 min").performClick()
+        composeRule.onNodeWithText("10 min").performScrollTo().performClick()
         assertEquals(10, limitChosen)
     }
 
     @Test
     fun dailyLimitOffCanBeChosenAgain() {
         showSettings(AppSettings(dailyLimitMinutes = 15))
-        composeRule.onNodeWithText("Off").performClick()
+        composeRule.onNodeWithText("Off").performScrollTo().performClick()
         assertEquals(0, limitChosen)
     }
 
     @Test
     fun showsHowLongHasBeenPlayedToday() {
         showSettings(playedTodayMinutes = 7)
-        composeRule.onNodeWithText("Played today: 7 min").assertIsDisplayed()
+        composeRule.onNodeWithText("Played today: 7 min").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -123,7 +124,7 @@ class SettingsContentTest {
     @Test
     fun lockButton_locksTheGate() {
         showSettings()
-        composeRule.onNodeWithText("Lock Gate").performClick()
+        composeRule.onNodeWithText("Lock Gate").performScrollTo().performClick()
         assertTrue(locked)
     }
 }

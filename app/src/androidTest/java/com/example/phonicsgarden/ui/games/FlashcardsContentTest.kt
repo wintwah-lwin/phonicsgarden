@@ -79,9 +79,9 @@ class FlashcardsContentTest {
     fun playNextBackAndExit_allWork() {
         show(showing)
 
-        composeRule.onNodeWithText("▶  Hear the word").performClick()
-        composeRule.onNodeWithText("Next ›").performClick()
-        composeRule.onNodeWithText("‹ Back").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("▶ Hear the word").performScrollTo().performClick()
+        composeRule.onNodeWithText("Next ›").performScrollTo().performClick()
+        composeRule.onNodeWithText("‹ Back").performScrollTo().assertIsEnabled().performClick()
         composeRule.onNodeWithContentDescription("Leave the flashcards").performClick()
 
         assertTrue(played && wentNext && wentBack && exited)
@@ -99,7 +99,7 @@ class FlashcardsContentTest {
         show(showing)
 
         composeRule.onNodeWithContentDescription("Blending slider for the word ship. Slide to say each sound.").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Forward one").performClick()
+        composeRule.onNodeWithContentDescription("Forward one").performScrollTo().performClick()
 
         assertEquals(1, stepped)
     }
