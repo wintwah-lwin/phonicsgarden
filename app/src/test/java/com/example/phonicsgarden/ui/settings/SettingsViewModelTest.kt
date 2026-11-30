@@ -45,6 +45,9 @@ class SettingsViewModelTest {
             lastDarkModeSet = enabled
             settingsFlow.value = settingsFlow.value.copy(darkModeEnabled = enabled)
         }
+        override suspend fun setWordFamiliesEnabled(enabled: Boolean) {
+            settingsFlow.value = settingsFlow.value.copy(wordFamiliesEnabled = enabled)
+        }
     }
 
     @Test

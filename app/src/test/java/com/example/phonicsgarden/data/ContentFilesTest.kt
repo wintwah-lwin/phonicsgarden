@@ -13,7 +13,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The content files published from this repository (`content/*.json`) must pass the same checks the
+ * The content files published from this repository in the content folder must pass the same checks the
  * app applies to them, otherwise the app would quietly throw away what we publish. Gradle runs unit
  * tests from the `app` folder, so the files are one level up.
  */
