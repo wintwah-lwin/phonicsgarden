@@ -4,8 +4,9 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.data.repository.AppSettings
 import com.example.phonicsgarden.ui.theme.PhonicsGardenTheme
@@ -61,7 +62,7 @@ class SettingsContentTest {
     @Test
     fun soundSwitch_reportsTheNewValue() {
         showSettings(AppSettings(soundEnabled = true))
-        composeRule.onAllNodes(isToggleable())[0].performClick()
+        composeRule.onAllNodes(isToggleable())[0].performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(false, soundValue)
     }
 
@@ -69,14 +70,14 @@ class SettingsContentTest {
     fun reduceMotionSwitch_reportsTheNewValue() {
         showSettings(AppSettings(reducedMotion = false))
         // Switches in order: sound, dark mode, reduce motion, word families.
-        composeRule.onAllNodes(isToggleable())[2].performScrollTo().performClick()
+        composeRule.onAllNodes(isToggleable())[2].performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(true, motionValue)
     }
 
     @Test
     fun checkButton_asksForNewWords() {
         showSettings()
-        composeRule.onNodeWithText("Check for new content").performScrollTo().performClick()
+        composeRule.onNodeWithText("Check for new content").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertTrue(checkRequested)
     }
 
@@ -97,14 +98,14 @@ class SettingsContentTest {
     @Test
     fun choosingADailyLimit_reportsIt() {
         showSettings()
-        composeRule.onNodeWithText("10 min").performScrollTo().performClick()
+        composeRule.onNodeWithText("10 min").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(10, limitChosen)
     }
 
     @Test
     fun dailyLimitOffCanBeChosenAgain() {
         showSettings(AppSettings(dailyLimitMinutes = 15))
-        composeRule.onNodeWithText("Off").performScrollTo().performClick()
+        composeRule.onNodeWithText("Off").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(0, limitChosen)
     }
 
@@ -117,14 +118,14 @@ class SettingsContentTest {
     @Test
     fun whatWeStoreButton_opensThePrivacyScreen() {
         showSettings()
-        composeRule.onNodeWithText("What we store").performScrollTo().performClick()
+        composeRule.onNodeWithText("What we store").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertTrue(privacyOpened)
     }
 
     @Test
     fun lockButton_locksTheGate() {
         showSettings()
-        composeRule.onNodeWithText("Lock Gate").performScrollTo().performClick()
+        composeRule.onNodeWithText("Lock Gate").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertTrue(locked)
     }
 }

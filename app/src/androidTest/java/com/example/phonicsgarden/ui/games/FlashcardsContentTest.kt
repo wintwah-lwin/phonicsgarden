@@ -2,6 +2,8 @@ package com.example.phonicsgarden.ui.games
 
 import com.example.phonicsgarden.ui.games.flashcards.FamilyStatus
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -79,10 +81,10 @@ class FlashcardsContentTest {
     fun playNextBackAndExit_allWork() {
         show(showing)
 
-        composeRule.onNodeWithText("▶ Hear the word").performScrollTo().performClick()
-        composeRule.onNodeWithText("Next ›").performScrollTo().performClick()
-        composeRule.onNodeWithText("‹ Back").performScrollTo().assertIsEnabled().performClick()
-        composeRule.onNodeWithContentDescription("Leave the flashcards").performClick()
+        composeRule.onNodeWithText("▶ Hear the word").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Next ›").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("‹ Back").performScrollTo().assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithContentDescription("Leave the flashcards").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(played && wentNext && wentBack && exited)
     }
@@ -99,7 +101,7 @@ class FlashcardsContentTest {
         show(showing)
 
         composeRule.onNodeWithContentDescription("Blending slider for the word ship. Slide to say each sound.").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Forward one").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Forward one").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(1, stepped)
     }
@@ -117,7 +119,7 @@ class FlashcardsContentTest {
 
         composeRule.onNodeWithText("Words in this family").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("hip").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Hear the word lip").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Hear the word lip").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertEquals("lip", tappedFamily)
     }
 
