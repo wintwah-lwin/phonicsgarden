@@ -1,5 +1,8 @@
 package com.example.phonicsgarden.ui.games.flashcards
 
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import com.example.phonicsgarden.ui.theme.Ink
 import com.example.phonicsgarden.ui.theme.Gold
 import com.example.phonicsgarden.ui.components.describedAs
@@ -77,7 +80,8 @@ fun FlashcardsScreen(
         onExit = onExit,
         onSlide = viewModel::onSlide,
         onSlideFinished = viewModel::onSlideFinished,
-        onStep = viewModel::onStep
+        onStep = viewModel::onStep,
+        onTapFamilyWord = viewModel::onTapFamilyWord
     )
 }
 
@@ -92,7 +96,8 @@ fun FlashcardsContent(
     onExit: () -> Unit,
     onSlide: (Float) -> Unit = {},
     onSlideFinished: () -> Unit = {},
-    onStep: (Int) -> Unit = {}
+    onStep: (Int) -> Unit = {},
+    onTapFamilyWord: (String) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -168,6 +173,44 @@ fun FlashcardsContent(
             Button(onClick = onNext, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.flashcards_next), fontSize = 20.sp)
             }
+        }
+
+        if (state.familyStatus != FamilyStatus.HIDDEN) {
+            WordFamilySection(state.familyStatus, state.familyWords, onTapFamilyWord)
+        }
+    }
+}
+
+/** Words that end the same way as the card, each one tappable to hear it. Only shown when a grown-up turned it on. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun WordFamilySection(status: FamilyStatus, words: List<String>, onTap: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.flashcards_family_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        when (status) {
+            FamilyStatus.LOADING -> Text(stringResource(R.string.flashcards_family_loading), style = MaterialTheme.typography.bodyMedium)
+            FamilyStatus.NONE -> Text(stringResource(R.string.flashcards_family_none), style = MaterialTheme.typography.bodyMedium)
+            FamilyStatus.OFFLINE -> Text(stringResource(R.string.flashcards_family_offline), style = MaterialTheme.typography.bodyMedium)
+            FamilyStatus.READY -> FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                words.forEach { word ->
+                    OutlinedButton(
+                        onClick = { onTap(word) },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
+                            .describedAs(stringResource(R.string.flashcards_family_hear, word))
+                    ) {
+                        Text(word, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            FamilyStatus.HIDDEN -> Unit
         }
     }
 }

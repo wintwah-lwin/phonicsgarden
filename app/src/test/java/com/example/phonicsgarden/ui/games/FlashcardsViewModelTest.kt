@@ -1,5 +1,9 @@
 package com.example.phonicsgarden.ui.games
 
+import com.example.phonicsgarden.ui.games.flashcards.FamilyStatus
+import com.example.phonicsgarden.testutil.FakeWordFamilyRepository
+import com.example.phonicsgarden.data.repository.WordFamilyResult
+import com.example.phonicsgarden.data.repository.AppSettings
 import androidx.lifecycle.SavedStateHandle
 import com.example.phonicsgarden.engine.FlashcardLevel
 import com.example.phonicsgarden.engine.FlashcardWords
@@ -29,12 +33,14 @@ class FlashcardsViewModelTest {
     private val speaker = FakeTtsSpeaker()
     private val activity = FakeActivityRepository()
     private val content = FakeContentRepository()
+    private var family = FakeWordFamilyRepository(WordFamilyResult.Found(listOf("bat", "hat")))
 
-    private fun viewModel(levels: Set<FlashcardLevel>? = null) = FlashcardsViewModel(
-        FakeSettingsRepository(),
+    private fun viewModel(levels: Set<FlashcardLevel>? = null, families: Boolean = false) = FlashcardsViewModel(
+        FakeSettingsRepository(AppSettings(wordFamiliesEnabled = families)),
         speaker,
         activity,
         content,
+        family,
         SavedStateHandle(if (levels == null) emptyMap() else mapOf(ARG_LEVELS to FlashcardWords.encode(levels)))
     )
 
@@ -300,5 +306,68 @@ class FlashcardsViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.state.value.word != null)
+    }
+
+    @Test
+    fun wordFamilies_areOffUntilAGrownUpTurnsThemOn() = runTest {
+        val vm = viewModel(families = false)
+        advanceUntilIdle()
+
+        assertEquals(FamilyStatus.HIDDEN, vm.state.value.familyStatus)
+        assertTrue(family.asked.isEmpty())
+    }
+
+    @Test
+    fun wordFamilies_whenOn_areAskedForTheCardOnScreen() = runTest {
+        val vm = viewModel(families = true)
+        advanceUntilIdle()
+
+        assertEquals(FamilyStatus.READY, vm.state.value.familyStatus)
+        assertEquals(listOf("bat", "hat"), vm.state.value.familyWords)
+        assertEquals(listOf(vm.state.value.word!!.text), family.asked)
+    }
+
+    @Test
+    fun wordFamilies_whenTheServiceIsDown_theCardStillWorks() = runTest {
+        family = FakeWordFamilyRepository(WordFamilyResult.Unavailable)
+        val vm = viewModel(families = true)
+        advanceUntilIdle()
+
+        assertEquals(FamilyStatus.OFFLINE, vm.state.value.familyStatus)
+        assertTrue(vm.state.value.familyWords.isEmpty())
+        assertTrue(vm.state.value.word != null)
+    }
+
+    @Test
+    fun wordFamilies_whenNothingSuitable_saysSo() = runTest {
+        family = FakeWordFamilyRepository(WordFamilyResult.NoneFound)
+        val vm = viewModel(families = true)
+        advanceUntilIdle()
+
+        assertEquals(FamilyStatus.NONE, vm.state.value.familyStatus)
+    }
+
+    @Test
+    fun wordFamilies_areAskedAgainForTheNextCard() = runTest {
+        val vm = viewModel(families = true)
+        advanceUntilIdle()
+
+        vm.next()
+        advanceUntilIdle()
+
+        assertEquals(2, family.asked.size)
+        assertEquals(vm.state.value.word!!.text, family.asked.last())
+    }
+
+    @Test
+    fun tappingAFamilyWord_saysIt_andCountsItAsExplored() = runTest {
+        val vm = viewModel(families = true)
+        advanceUntilIdle()
+
+        vm.onTapFamilyWord("bat")
+        advanceUntilIdle()
+
+        assertEquals(listOf("bat"), speaker.spokenTexts)
+        assertTrue(activity.recorded.isNotEmpty())
     }
 }

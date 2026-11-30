@@ -62,7 +62,8 @@ fun SettingsScreen(
         onCheckForWords = viewModel::checkForNewWords,
         playedTodayMinutes = playedToday,
         onDailyLimitSelected = viewModel::setDailyLimitMinutes,
-        onOpenPrivacy = onOpenPrivacy
+        onOpenPrivacy = onOpenPrivacy,
+        onWordFamiliesChanged = viewModel::setWordFamiliesEnabled
     )
 }
 
@@ -81,7 +82,8 @@ fun SettingsContent(
     onCheckForWords: () -> Unit = {},
     playedTodayMinutes: Int = 0,
     onDailyLimitSelected: (Int) -> Unit = {},
-    onOpenPrivacy: () -> Unit = {}
+    onOpenPrivacy: () -> Unit = {},
+    onWordFamiliesChanged: (Boolean) -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -119,7 +121,11 @@ fun SettingsContent(
 
         DailyLimitCard(settings.dailyLimitMinutes, playedTodayMinutes, onDailyLimitSelected)
 
-        OnlineContentCard(downloadedWords, downloadedStories, downloadedFlashcards, syncStatus, onCheckForWords)
+        OnlineContentCard(
+            downloadedWords, downloadedStories, downloadedFlashcards, syncStatus, onCheckForWords,
+            wordFamiliesEnabled = settings.wordFamiliesEnabled,
+            onWordFamiliesChanged = onWordFamiliesChanged
+        )
 
         OutlinedButton(
             onClick = onOpenPrivacy,
@@ -248,7 +254,9 @@ private fun OnlineContentCard(
     downloadedStories: Int,
     downloadedFlashcards: Int,
     status: SyncStatus,
-    onCheck: () -> Unit
+    onCheck: () -> Unit,
+    wordFamiliesEnabled: Boolean,
+    onWordFamiliesChanged: (Boolean) -> Unit
 ) {
     Card(
         shape = RoundedCornerShape(24.dp),
@@ -268,6 +276,12 @@ private fun OnlineContentCard(
             ) {
                 Text(stringResource(R.string.settings_check_for_new_content))
             }
+            SettingSwitch(
+                label = stringResource(R.string.settings_word_families),
+                checked = wordFamiliesEnabled,
+                onChange = onWordFamiliesChanged,
+                description = stringResource(R.string.settings_word_families_description)
+            )
         }
     }
 }

@@ -2,6 +2,7 @@ package com.example.phonicsgarden.di
 
 import android.content.Context
 import com.example.phonicsgarden.data.remote.ContentApi
+import com.example.phonicsgarden.data.remote.DatamuseApi
 import com.example.phonicsgarden.data.remote.WordPackApi
 import dagger.Module
 import dagger.Provides
@@ -16,6 +17,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.File
 import java.util.concurrent.TimeUnit
+import javax.inject.Named
 import javax.inject.Singleton
 
 @Module
@@ -57,4 +59,19 @@ object NetworkModule {
     @Singleton
     fun provideContentApi(retrofit: Retrofit): ContentApi =
         retrofit.create(ContentApi::class.java)
+
+    /** Datamuse lives at its own address, so it gets its own Retrofit (same client and JSON settings). */
+    @Provides
+    @Singleton
+    @Named("datamuse")
+    fun provideDatamuseRetrofit(json: Json, client: OkHttpClient): Retrofit = Retrofit.Builder()
+        .baseUrl(DatamuseApi.BASE_URL)
+        .client(client)
+        .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+        .build()
+
+    @Provides
+    @Singleton
+    fun provideDatamuseApi(@Named("datamuse") retrofit: Retrofit): DatamuseApi =
+        retrofit.create(DatamuseApi::class.java)
 }

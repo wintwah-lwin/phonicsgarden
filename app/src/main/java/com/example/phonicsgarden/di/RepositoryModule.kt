@@ -10,6 +10,8 @@ import com.example.phonicsgarden.data.repository.ProgressRepository
 import com.example.phonicsgarden.data.repository.ProgressRepositoryImpl
 import com.example.phonicsgarden.data.repository.SettingsRepository
 import com.example.phonicsgarden.data.repository.SettingsRepositoryImpl
+import com.example.phonicsgarden.data.repository.WordFamilyRepository
+import com.example.phonicsgarden.data.repository.WordFamilyRepositoryImpl
 import com.example.phonicsgarden.data.repository.WordRepository
 import com.example.phonicsgarden.data.repository.WordRepositoryImpl
 import dagger.Binds
@@ -39,4 +41,7 @@ abstract class RepositoryModule {
 
     @Binds @Singleton
     abstract fun bindPlayTimeRepository(impl: PlayTimeRepositoryImpl): PlayTimeRepository
+
+    @Binds @Singleton
+    abstract fun bindWordFamilyRepository(impl: WordFamilyRepositoryImpl): WordFamilyRepository
 }

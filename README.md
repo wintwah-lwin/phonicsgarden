@@ -88,6 +88,15 @@ Three public JSON files in this repository are fetched with **Retrofit + kotlinx
 To publish new content, edit the JSON files, push to `main`, and the app picks them up on its next check.
 `ContentFilesTest` fails if a published file would be rejected by the app.
 
+**Word families (Datamuse).** When a grown-up switches on *Word families (online)* in Settings, a flashcard
+also shows words that end the same way (card "cat" shows bat, hat, mat). The app asks the
+[Datamuse API](https://www.datamuse.com/api/) with a spelling pattern such as `*at`; only the card's word
+is sent, never anything about the child. An open dictionary cannot be assumed to be child-safe, so
+`engine/WordFamily.kt` keeps only short, common, plain-letter words made of playable sounds, drops a
+blocklist, and everything is off by default. If the service is down the card works as before.
+Datamuse is free, needs no key and is limited to 100,000 requests a day; its documentation says an API key
+will be required from 1 February 2027.
+
 ## Ethics and privacy by design
 
 - No accounts, ads, analytics or tracking; progress is stored on the device only (backups off)

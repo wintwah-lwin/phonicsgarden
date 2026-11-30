@@ -60,6 +60,7 @@ class SettingsViewModel @Inject constructor(
     fun setReducedMotion(enabled: Boolean) = viewModelScope.launch { repository.setReducedMotion(enabled) }
     fun setDailyLimitMinutes(minutes: Int) = viewModelScope.launch { repository.setDailyLimitMinutes(minutes) }
     fun setDarkModeEnabled(enabled: Boolean) = viewModelScope.launch { repository.setDarkModeEnabled(enabled) }
+    fun setWordFamiliesEnabled(enabled: Boolean) = viewModelScope.launch { repository.setWordFamiliesEnabled(enabled) }
 
     /** Downloads the latest words, stories and flashcards (only when the parent asks, plus once at app start). */
     fun checkForNewWords() {

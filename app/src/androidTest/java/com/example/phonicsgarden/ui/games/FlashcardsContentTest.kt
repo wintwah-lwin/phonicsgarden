@@ -1,5 +1,7 @@
 package com.example.phonicsgarden.ui.games
 
+import com.example.phonicsgarden.ui.games.flashcards.FamilyStatus
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -33,6 +35,7 @@ class FlashcardsContentTest {
     private var wentBack = false
     private var exited = false
     private var stepped = 0
+    private var tappedFamily = ""
 
     private fun show(state: FlashcardsState) {
         composeRule.setContent {
@@ -44,7 +47,8 @@ class FlashcardsContentTest {
                     onNext = { wentNext = true },
                     onPrevious = { wentBack = true },
                     onExit = { exited = true },
-                    onStep = { stepped = it }
+                    onStep = { stepped = it },
+                    onTapFamilyWord = { tappedFamily = it }
                 )
             }
         }
@@ -98,5 +102,29 @@ class FlashcardsContentTest {
         composeRule.onNodeWithContentDescription("Forward one").performClick()
 
         assertEquals(1, stepped)
+    }
+
+    @Test
+    fun familyStrip_isHiddenUnlessTurnedOn() {
+        show(showing)
+
+        composeRule.onNodeWithText("Words in this family").assertDoesNotExist()
+    }
+
+    @Test
+    fun familyStrip_showsTheWords_andTappingOneReportsIt() {
+        show(showing.copy(familyStatus = FamilyStatus.READY, familyWords = listOf("hip", "lip")))
+
+        composeRule.onNodeWithText("Words in this family").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("hip").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Hear the word lip").performScrollTo().performClick()
+        assertEquals("lip", tappedFamily)
+    }
+
+    @Test
+    fun familyStrip_saysWhenTheServiceCannotBeReached() {
+        show(showing.copy(familyStatus = FamilyStatus.OFFLINE))
+
+        composeRule.onNodeWithText("Couldn’t reach the word service. The card still works.").performScrollTo().assertIsDisplayed()
     }
 }

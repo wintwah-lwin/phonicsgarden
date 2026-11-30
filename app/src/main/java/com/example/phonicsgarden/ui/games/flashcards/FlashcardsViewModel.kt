@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.phonicsgarden.data.repository.ActivityRepository
 import com.example.phonicsgarden.data.repository.ContentRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
+import com.example.phonicsgarden.data.repository.WordFamilyRepository
+import com.example.phonicsgarden.data.repository.WordFamilyResult
 import com.example.phonicsgarden.engine.FlashcardWord
 import com.example.phonicsgarden.engine.FlashcardLevel
 import com.example.phonicsgarden.engine.FlashcardWords
@@ -24,6 +26,9 @@ import javax.inject.Inject
 
 const val ARG_LEVELS = "levels"
 
+/** What the "words in this family" strip under a card is doing. */
+enum class FamilyStatus { HIDDEN, LOADING, READY, NONE, OFFLINE }
+
 data class FlashcardsState(
     val word: FlashcardWord? = null,
     /** 1 for the first card, counting up for as long as the child keeps going. */
@@ -37,7 +42,11 @@ data class FlashcardsState(
     val sliderFraction: Float = 0f,
     /** The tile under the handle, or -1 before the handle has been used on this card. */
     val slideIndex: Int = -1,
-    val reducedMotion: Boolean = false
+    val reducedMotion: Boolean = false,
+    /** Hidden unless a grown-up turned on Word families in Settings. */
+    val familyStatus: FamilyStatus = FamilyStatus.HIDDEN,
+    /** Words that end the same way as the card, when [familyStatus] is READY. */
+    val familyWords: List<String> = emptyList()
 )
 
 /**
@@ -51,6 +60,7 @@ class FlashcardsViewModel @Inject constructor(
     private val speaker: Speaker,
     private val activityRepository: ActivityRepository,
     private val contentRepository: ContentRepository,
+    private val wordFamilyRepository: WordFamilyRepository,
     savedStateHandle: SavedStateHandle = SavedStateHandle()
 ) : ViewModel() {
 
@@ -68,7 +78,9 @@ class FlashcardsViewModel @Inject constructor(
     /** Cards that dropped out of the history, so the card counter keeps counting up. */
     private var scrolledOut = 0
     private var soundEnabled = true
+    private var familiesEnabled = false
     private var tileJob: Job? = null
+    private var familyJob: Job? = null
 
     /** One equal stretch of slider for each sound tile of the card on screen. */
     private var track = SliderTrack(emptyList())
@@ -81,6 +93,7 @@ class FlashcardsViewModel @Inject constructor(
         viewModelScope.launch {
             val settings = settingsRepository.settings.first()
             soundEnabled = settings.soundEnabled
+            familiesEnabled = settings.wordFamiliesEnabled
             _state.update { it.copy(reducedMotion = settings.reducedMotion) }
             // If the chosen levels somehow match nothing, fall back to every built-in word rather than showing nothing.
             pool = FlashcardWords.forLevels(levels, contentRepository.observeFlashcardWords().first())
@@ -135,6 +148,31 @@ class FlashcardsViewModel @Inject constructor(
                 wordPlaying = false
             )
         }
+        loadFamily(history[position])
+    }
+
+    /** Asks for words that end like [word], if a grown-up turned that on. The card works the same without it. */
+    private fun loadFamily(word: FlashcardWord) {
+        familyJob?.cancel()
+        if (!familiesEnabled) return
+        _state.update { it.copy(familyStatus = FamilyStatus.LOADING, familyWords = emptyList()) }
+        familyJob = viewModelScope.launch {
+            val result = wordFamilyRepository.familyOf(word.text)
+            if (_state.value.word != word) return@launch // the child already moved on
+            _state.update {
+                when (result) {
+                    is WordFamilyResult.Found -> it.copy(familyStatus = FamilyStatus.READY, familyWords = result.words)
+                    WordFamilyResult.NoneFound -> it.copy(familyStatus = FamilyStatus.NONE, familyWords = emptyList())
+                    WordFamilyResult.Unavailable -> it.copy(familyStatus = FamilyStatus.OFFLINE, familyWords = emptyList())
+                }
+            }
+        }
+    }
+
+    /** Says a word from the family strip. */
+    fun onTapFamilyWord(text: String) {
+        if (soundEnabled) speaker.speak(text)
+        countExplored()
     }
 
     /** Says the sound on one tile. */

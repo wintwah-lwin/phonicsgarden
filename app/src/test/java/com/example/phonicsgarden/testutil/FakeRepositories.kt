@@ -19,6 +19,8 @@ import com.example.phonicsgarden.data.repository.AttemptSummary
 import com.example.phonicsgarden.data.repository.PlayTimeRepository
 import com.example.phonicsgarden.data.repository.ProgressRepository
 import com.example.phonicsgarden.data.repository.SettingsRepository
+import com.example.phonicsgarden.data.repository.WordFamilyRepository
+import com.example.phonicsgarden.data.repository.WordFamilyResult
 import com.example.phonicsgarden.data.repository.WordPackSyncResult
 import com.example.phonicsgarden.data.repository.WordRepository
 import com.example.phonicsgarden.data.local.dao.DailyActivityDao
@@ -121,6 +123,22 @@ class FakeSettingsRepository(
 
     override suspend fun setDarkModeEnabled(enabled: Boolean) {
         state.update { it.copy(darkModeEnabled = enabled) }
+    }
+
+    override suspend fun setWordFamiliesEnabled(enabled: Boolean) {
+        state.update { it.copy(wordFamiliesEnabled = enabled) }
+    }
+}
+
+/** Answers every word-family question with [result] and remembers which words were asked about. */
+class FakeWordFamilyRepository(
+    var result: WordFamilyResult = WordFamilyResult.NoneFound
+) : WordFamilyRepository {
+    val asked = mutableListOf<String>()
+
+    override suspend fun familyOf(word: String): WordFamilyResult {
+        asked += word
+        return result
     }
 }
 

@@ -201,4 +201,12 @@
     <string name="tracing_start_again">Start again</string>
     <string name="tracing_tracing_garden">✏️ Tracing Garden</string>
     <string name="tracing_try_again">Nearly! Follow the dots from the start 💛</string>
+    <string name="settings_word_families">Word families (online)</string>
+    <string name="settings_word_families_description">Under a flashcard, shows words that end the same way, like bat and hat. Asks Datamuse for each card’s word. Off by default.</string>
+    <string name="flashcards_family_title">Words in this family</string>
+    <string name="flashcards_family_loading">Looking for more words...</string>
+    <string name="flashcards_family_none">No more words found for this one.</string>
+    <string name="flashcards_family_offline">Couldn’t reach the word service. The card still works.</string>
+    <string name="flashcards_family_hear">Hear the word %1$s</string>
+    <string name="privacy_datamuse">If a grown-up turns on Word families, the app asks Datamuse (datamuse.com) for words that end like the card, for example “at”. Only that word is sent, never anything about your child.</string>
 </resources>

@@ -86,6 +86,7 @@ fun PrivacyContent(
             title = stringResource(R.string.privacy_what_leaves_this_device),
             lines = listOf(
                 stringResource(R.string.privacy_github),
+                stringResource(R.string.privacy_datamuse),
                 stringResource(R.string.privacy_voice)
             )
         )
