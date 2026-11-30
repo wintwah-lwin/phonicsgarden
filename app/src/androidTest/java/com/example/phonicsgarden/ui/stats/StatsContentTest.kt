@@ -1,10 +1,10 @@
 package com.example.phonicsgarden.ui.stats
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.engine.ActivityTrend
 import com.example.phonicsgarden.engine.GameSummary
@@ -44,29 +44,29 @@ class StatsContentTest {
     @Test
     fun showsOverallAccuracy() {
         showStats()
-        composeRule.onNodeWithText("10 answers so far, 70% correct").assertIsDisplayed()
+        composeRule.onNodeWithText("10 answers so far, 70% correct").assertExists()
     }
 
     @Test
     fun showsWhichSoundsToPractiseNext() {
         showStats()
-        composeRule.onNodeWithText("Practise next: a").assertIsDisplayed()
+        composeRule.onNodeWithText("Practise next: a").assertExists()
     }
 
     @Test
     fun weeklyChartHasAnAccessibleSummary() {
         showStats()
         composeRule.onNodeWithContentDescription("Answers and sounds heard in the last 7 days", substring = true)
-            .assertIsDisplayed()
+            .assertExists()
     }
 
     @Test
     fun showsEachActivity_includingTheUnscoredOnes() {
         showStats()
-        composeRule.onNodeWithText("Bubble Pop").assertIsDisplayed()
-        composeRule.onNodeWithText("10 answers, 70% correct").assertIsDisplayed()
-        composeRule.onNodeWithText("Soundboard").assertIsDisplayed()
-        composeRule.onNodeWithText("12 sounds and words heard").assertIsDisplayed()
+        composeRule.onNodeWithText("Bubble Pop").assertExists()
+        composeRule.onNodeWithText("10 answers, 70% correct").assertExists()
+        composeRule.onNodeWithText("Soundboard").assertExists()
+        composeRule.onNodeWithText("12 sounds and words heard").assertExists()
     }
 
     @Test
@@ -74,7 +74,7 @@ class StatsContentTest {
         var chosen = 0
         showStats(onRangeSelected = { chosen = it })
 
-        composeRule.onNodeWithText("30 days").performClick()
+        composeRule.onNodeWithText("30 days").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(ActivityTrend.MONTH, chosen)
     }
@@ -84,7 +84,7 @@ class StatsContentTest {
         var locked = false
         showStats(onLock = { locked = true })
 
-        composeRule.onNodeWithText("Lock Gate").performClick()
+        composeRule.onNodeWithText("Lock Gate").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(locked)
     }

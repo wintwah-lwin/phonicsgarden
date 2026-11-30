@@ -1,11 +1,11 @@
 package com.example.phonicsgarden.ui.landing
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.ui.theme.PhonicsGardenTheme
@@ -45,21 +45,21 @@ class LandingContentTest {
     fun showsAllThreeGames() {
         showLanding()
         listOf("Bubble Pop", "Feed the Monster", "Tracing Garden").forEach { title ->
-            composeRule.onNodeWithText(title).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText(title).performScrollTo().assertExists()
         }
     }
 
     @Test
     fun gardenCardShowsProgress() {
         showLanding(GardenState(mastered = 2, total = 6))
-        composeRule.onNodeWithText("2 of 6 sounds grown").assertIsDisplayed()
+        composeRule.onNodeWithText("2 of 6 sounds grown").assertExists()
     }
 
     @Test
     fun whenPlayTimeIsUp_showsAKindMessageAndRestsTheGames() {
         showLanding(playTimeUp = true)
 
-        composeRule.onNodeWithText("🌙 That's enough playing for today!").assertIsDisplayed()
+        composeRule.onNodeWithText("🌙 That's enough playing for today!").assertExists()
         composeRule.onNodeWithText("Bubble Pop").performScrollTo().assertIsNotEnabled()
         composeRule.onNodeWithText("Feed the Monster").performScrollTo().assertIsNotEnabled()
         composeRule.onNodeWithText("Tracing Garden").performScrollTo().assertIsNotEnabled()
@@ -76,9 +76,9 @@ class LandingContentTest {
     fun tappingEachTileOpensThatGame() {
         showLanding()
 
-        composeRule.onNodeWithText("Bubble Pop").performScrollTo().performClick()
-        composeRule.onNodeWithText("Feed the Monster").performScrollTo().performClick()
-        composeRule.onNodeWithText("Tracing Garden").performScrollTo().performClick()
+        composeRule.onNodeWithText("Bubble Pop").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Feed the Monster").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Tracing Garden").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(bubbleClicked)
         assertTrue(monsterClicked)

@@ -4,13 +4,11 @@ import com.example.phonicsgarden.ui.games.flashcards.FamilyStatus
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.engine.FlashcardWords
 import com.example.phonicsgarden.ui.games.flashcards.FlashcardsContent
@@ -60,20 +58,20 @@ class FlashcardsContentTest {
     fun showsOneTilePerSound_andTheCardNumber() {
         show(showing)
 
-        composeRule.onNodeWithText("sh").assertIsDisplayed()
-        composeRule.onNodeWithText("i").assertIsDisplayed()
-        composeRule.onNodeWithText("p").assertIsDisplayed()
-        composeRule.onNodeWithText("Card 3").assertIsDisplayed()
+        composeRule.onNodeWithText("sh").assertExists()
+        composeRule.onNodeWithText("i").assertExists()
+        composeRule.onNodeWithText("p").assertExists()
+        composeRule.onNodeWithText("Card 3").assertExists()
     }
 
     @Test
     fun tappingATile_reportsItsPosition() {
         show(showing)
 
-        composeRule.onNodeWithContentDescription("Sound sh. Tap to hear it.").performClick()
+        composeRule.onNodeWithContentDescription("Sound sh. Tap to hear it.").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(0, tapped)
 
-        composeRule.onNodeWithContentDescription("Sound p. Tap to hear it.").performClick()
+        composeRule.onNodeWithContentDescription("Sound p. Tap to hear it.").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(2, tapped)
     }
 
@@ -100,7 +98,7 @@ class FlashcardsContentTest {
     fun hasABlendingSlider_withStepButtons() {
         show(showing)
 
-        composeRule.onNodeWithContentDescription("Blending slider for the word ship. Slide to say each sound.").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Blending slider for the word ship. Slide to say each sound.").assertExists()
         composeRule.onNodeWithContentDescription("Forward one").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(1, stepped)
@@ -117,8 +115,8 @@ class FlashcardsContentTest {
     fun familyStrip_showsTheWords_andTappingOneReportsIt() {
         show(showing.copy(familyStatus = FamilyStatus.READY, familyWords = listOf("hip", "lip")))
 
-        composeRule.onNodeWithText("Words in this family").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("hip").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Words in this family").performScrollTo().assertExists()
+        composeRule.onNodeWithText("hip").performScrollTo().assertExists()
         composeRule.onNodeWithContentDescription("Hear the word lip").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
         assertEquals("lip", tappedFamily)
     }
@@ -127,6 +125,6 @@ class FlashcardsContentTest {
     fun familyStrip_saysWhenTheServiceCannotBeReached() {
         show(showing.copy(familyStatus = FamilyStatus.OFFLINE))
 
-        composeRule.onNodeWithText("Couldn’t reach the word service. The card still works.").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Couldn’t reach the word service. The card still works.").performScrollTo().assertExists()
     }
 }

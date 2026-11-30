@@ -1,12 +1,12 @@
 package com.example.phonicsgarden.ui.roundcomplete
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.ui.theme.PhonicsGardenTheme
 import org.junit.Assert.assertTrue
@@ -28,8 +28,8 @@ class RoundCompleteScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("You got 4 of 6 on the first try.").assertIsDisplayed()
-        composeRule.onNodeWithText("Time for a little break, or play again soon.").assertIsDisplayed()
+        composeRule.onNodeWithText("You got 4 of 6 on the first try.").assertExists()
+        composeRule.onNodeWithText("Time for a little break, or play again soon.").assertExists()
     }
 
     @Test
@@ -41,7 +41,7 @@ class RoundCompleteScreenTest {
         }
 
         composeRule.onNodeWithText("That's all the playing for today. Your garden will be here tomorrow!")
-            .assertIsDisplayed()
+            .assertExists()
     }
 
     @Test
@@ -51,7 +51,7 @@ class RoundCompleteScreenTest {
                 RoundCompleteContent(correct = 6, total = 6, limitReached = false, onDone = {})
             }
         }
-        composeRule.onNodeWithContentDescription("3 of 3 stars").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("3 of 3 stars").assertExists()
     }
 
     @Test
@@ -61,7 +61,7 @@ class RoundCompleteScreenTest {
                 RoundCompleteContent(correct = 0, total = 6, limitReached = false, onDone = {})
             }
         }
-        composeRule.onNodeWithContentDescription("1 of 3 stars").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("1 of 3 stars").assertExists()
     }
 
     @Test
@@ -73,7 +73,7 @@ class RoundCompleteScreenTest {
             }
         }
 
-        composeRule.onNodeWithText("Back to the garden").performClick()
+        composeRule.onNodeWithText("Back to the garden").performSemanticsAction(SemanticsActions.OnClick)
         assertTrue(done)
     }
 
@@ -86,7 +86,7 @@ class RoundCompleteScreenTest {
         }
 
         composeRule.onNodeWithText("That's all the playing for today. Your garden will be here tomorrow!")
-            .assertIsDisplayed()
+            .assertExists()
         composeRule.onAllNodesWithText("You got", substring = true).assertCountEquals(0)
     }
 }

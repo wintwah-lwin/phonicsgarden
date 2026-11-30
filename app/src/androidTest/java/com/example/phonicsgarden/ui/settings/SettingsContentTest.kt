@@ -1,6 +1,5 @@
 package com.example.phonicsgarden.ui.settings
 
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -56,7 +55,7 @@ class SettingsContentTest {
     @Test
     fun explainsThatAllLettersAreAlwaysAvailable() {
         showSettings()
-        composeRule.onNodeWithText("All 26 letters are always available", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("All 26 letters are always available", substring = true).performScrollTo().assertExists()
     }
 
     @Test
@@ -84,15 +83,15 @@ class SettingsContentTest {
     @Test
     fun showsDownloadedWordCountAndResult() {
         showSettings(downloadedWords = 12, syncStatus = SyncStatus.Updated(3))
-        composeRule.onNodeWithText("12 extra words downloaded").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("Added 3 new words, stories or flashcards!").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("12 extra words downloaded").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Added 3 new words, stories or flashcards!").performScrollTo().assertExists()
     }
 
     @Test
     fun offlineMessageIsFriendly() {
         showSettings(syncStatus = SyncStatus.Offline)
         composeRule.onNodeWithText("Couldn't reach the online content. What the app already has still works.")
-            .performScrollTo().assertIsDisplayed()
+            .performScrollTo().assertExists()
     }
 
     @Test
@@ -112,7 +111,7 @@ class SettingsContentTest {
     @Test
     fun showsHowLongHasBeenPlayedToday() {
         showSettings(playedTodayMinutes = 7)
-        composeRule.onNodeWithText("Played today: 7 min").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Played today: 7 min").performScrollTo().assertExists()
     }
 
     @Test

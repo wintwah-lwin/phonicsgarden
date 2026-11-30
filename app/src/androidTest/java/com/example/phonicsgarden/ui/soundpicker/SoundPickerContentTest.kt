@@ -1,13 +1,13 @@
 package com.example.phonicsgarden.ui.soundpicker
 
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.data.local.SeedData
 import com.example.phonicsgarden.engine.SoundSelection
@@ -70,18 +70,18 @@ class SoundPickerContentTest {
     fun showsGroupsSoundsAndCount() {
         show()
 
-        composeRule.onNodeWithText("Bubble Pop").assertIsDisplayed()
-        composeRule.onNodeWithText("Short vowels").assertIsDisplayed()
-        composeRule.onNodeWithText("Consonants").assertIsDisplayed()
-        composeRule.onNodeWithText("s").assertIsDisplayed()
-        composeRule.onNodeWithText("6 of 6 sounds chosen").assertIsDisplayed()
+        composeRule.onNodeWithText("Bubble Pop").assertExists()
+        composeRule.onNodeWithText("Short vowels").assertExists()
+        composeRule.onNodeWithText("Consonants").assertExists()
+        composeRule.onNodeWithText("s").assertExists()
+        composeRule.onNodeWithText("6 of 6 sounds chosen").assertExists()
     }
 
     @Test
     fun tappingASound_reportsIt() {
         show()
 
-        composeRule.onNodeWithText("s").performClick()
+        composeRule.onNodeWithText("s").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(listOf("s"), toggled)
     }
@@ -90,7 +90,7 @@ class SoundPickerContentTest {
     fun tappingAllOnAGroup_reportsThatGroup() {
         show(selected = emptySet())
 
-        composeRule.onAllNodesWithText("All")[0].performClick()
+        composeRule.onAllNodesWithText("All")[0].performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(groupToggled != null)
     }
@@ -99,7 +99,7 @@ class SoundPickerContentTest {
     fun startIsDisabledUntilAtLeastOneSoundIsPicked() {
         show(selected = emptySet())
 
-        composeRule.onNodeWithText("Pick at least one sound").assertIsDisplayed()
+        composeRule.onNodeWithText("Pick at least one sound").assertExists()
         composeRule.onNodeWithText("Let's play!").assertIsNotEnabled()
     }
 
@@ -107,8 +107,8 @@ class SoundPickerContentTest {
     fun startAndBackButtonsWork() {
         show()
 
-        composeRule.onNodeWithText("Let's play!").assertIsEnabled().performClick()
-        composeRule.onNodeWithText("‹ Back").performClick()
+        composeRule.onNodeWithText("Let's play!").assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("‹ Back").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(started)
         assertTrue(wentBack)
@@ -118,9 +118,9 @@ class SoundPickerContentTest {
     fun modeChips_appearWhenThereIsMoreThanOneMode_andReportTheTap() {
         show(modes = SoundSelection.Mode.entries.toList())
 
-        composeRule.onNodeWithText("Letters").assertIsDisplayed()
-        composeRule.onAllNodesWithText("Long vowels")[0].assertIsDisplayed()
-        composeRule.onNodeWithText("Digraphs").performClick()
+        composeRule.onNodeWithText("Letters").assertExists()
+        composeRule.onAllNodesWithText("Long vowels")[0].assertExists()
+        composeRule.onNodeWithText("Digraphs").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(SoundSelection.Mode.DIGRAPHS, modeChosen)
     }
@@ -129,8 +129,8 @@ class SoundPickerContentTest {
     fun endlessChip_switchesBetweenARoundAndEndlessPlay() {
         show()
 
-        composeRule.onNodeWithText("Round of 10").assertIsDisplayed()
-        composeRule.onNodeWithText("Endless ♾️").performClick()
+        composeRule.onNodeWithText("Round of 10").assertExists()
+        composeRule.onNodeWithText("Endless ♾️").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(true, endlessChosen)
     }

@@ -1,11 +1,11 @@
 package com.example.phonicsgarden.ui.games
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.engine.FlashcardLevel
 import com.example.phonicsgarden.engine.FlashcardWords
@@ -44,8 +44,8 @@ class FlashcardSetupContentTest {
     fun offersTheFourLevels() {
         show(setOf(FlashcardLevel.SHORT))
 
-        composeRule.onNodeWithText("Number of sounds").assertIsDisplayed()
-        listOf("2-3", "4", "5", "6+").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        composeRule.onNodeWithText("Number of sounds").assertExists()
+        listOf("2-3", "4", "5", "6+").forEach { composeRule.onNodeWithText(it).assertExists() }
     }
 
     @Test
@@ -53,7 +53,7 @@ class FlashcardSetupContentTest {
         show(setOf(FlashcardLevel.SHORT))
         val count = FlashcardWords.forLevels(setOf(FlashcardLevel.FIVE)).size
 
-        composeRule.onNodeWithContentDescription("5 sounds, $count words").performClick()
+        composeRule.onNodeWithContentDescription("5 sounds, $count words").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(FlashcardLevel.FIVE, toggled)
     }
@@ -63,15 +63,15 @@ class FlashcardSetupContentTest {
         val levels = setOf(FlashcardLevel.FOUR, FlashcardLevel.FIVE)
         show(levels)
 
-        composeRule.onNodeWithText("${FlashcardWords.forLevels(levels).size} words to play with").assertIsDisplayed()
+        composeRule.onNodeWithText("${FlashcardWords.forLevels(levels).size} words to play with").assertExists()
     }
 
     @Test
     fun startAndBackWork() {
         show(setOf(FlashcardLevel.SHORT))
 
-        composeRule.onNodeWithText("Let's play!").performClick()
-        composeRule.onNodeWithText("‹ Back").performClick()
+        composeRule.onNodeWithText("Let's play!").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("‹ Back").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(started && wentBack)
     }

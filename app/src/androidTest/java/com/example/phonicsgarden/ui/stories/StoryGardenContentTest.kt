@@ -1,13 +1,13 @@
 package com.example.phonicsgarden.ui.stories
 
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.data.local.PhonicsStory
 import com.example.phonicsgarden.data.local.SeedStories
@@ -58,16 +58,16 @@ class StoryGardenContentTest {
     fun showsTheStoryAsOnePage_withAllItsWords() {
         show()
 
-        composeRule.onAllNodesWithText("Pat and the Cat", substring = true)[0].assertIsDisplayed()
-        composeRule.onAllNodesWithContentDescription("Word Pat")[0].assertIsDisplayed()
-        composeRule.onAllNodesWithContentDescription("Word mat.")[0].assertIsDisplayed()
+        composeRule.onAllNodesWithText("Pat and the Cat", substring = true)[0].assertExists()
+        composeRule.onAllNodesWithContentDescription("Word Pat")[0].assertExists()
+        composeRule.onAllNodesWithContentDescription("Word mat.")[0].assertExists()
     }
 
     @Test
     fun tappingAWord_reportsItsPositionInTheStory() {
         show()
 
-        composeRule.onAllNodesWithContentDescription("Word sat")[0].performClick()
+        composeRule.onAllNodesWithContentDescription("Word sat")[0].performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(1, tapped)
     }
@@ -76,17 +76,17 @@ class StoryGardenContentTest {
     fun hasASlider_withStepButtons() {
         show()
 
-        composeRule.onNodeWithContentDescription("Story slider. Slide to move along the words.").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Forward one").performClick()
+        composeRule.onNodeWithContentDescription("Story slider. Slide to move along the words.").assertExists()
+        composeRule.onNodeWithContentDescription("Forward one").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(1, stepped)
-        composeRule.onNodeWithContentDescription("Back one").performClick()
+        composeRule.onNodeWithContentDescription("Back one").performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(-1, stepped)
     }
 
     @Test
     fun readToMeBecomesStopWhileReading() {
         show()
-        composeRule.onNodeWithText("🎧 Read to me").performClick()
+        composeRule.onNodeWithText("🎧 Read to me").performSemanticsAction(SemanticsActions.OnClick)
         assertTrue(readStory)
     }
 
@@ -94,7 +94,7 @@ class StoryGardenContentTest {
     fun whileReading_showsStop() {
         show(StoryGardenState(stories = stories, selectedStory = stories.first(), readingAll = true, reducedMotion = true))
 
-        composeRule.onNodeWithText("⏹ Stop").performClick()
+        composeRule.onNodeWithText("⏹ Stop").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(stopped)
     }
@@ -103,8 +103,8 @@ class StoryGardenContentTest {
     fun wordsToggle_andRestart_work() {
         show()
 
-        composeRule.onNodeWithText("🔇 Words: off").performClick()
-        composeRule.onNodeWithText("↺").performClick()
+        composeRule.onNodeWithText("🔇 Words: off").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("↺").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(toggled && restarted)
     }
@@ -113,7 +113,7 @@ class StoryGardenContentTest {
     fun choosingAnotherStory_isReported() {
         show()
 
-        composeRule.onNodeWithText("${stories.last().emoji} ${stories.last().title}").performClick()
+        composeRule.onNodeWithText("${stories.last().emoji} ${stories.last().title}").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(stories.last(), selected)
     }

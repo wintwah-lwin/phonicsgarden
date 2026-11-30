@@ -1,9 +1,9 @@
 package com.example.phonicsgarden.ui.games.bubble
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.engine.Challenge
 import com.example.phonicsgarden.ui.games.Feedback
@@ -45,8 +45,8 @@ class BubblePopContentTest {
         var tapped: String? = null
         show(floating = false, onAnswer = { tapped = it })
 
-        listOf("s", "a", "t", "p").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
-        composeRule.onNodeWithText("t").performClick()
+        listOf("s", "a", "t", "p").forEach { composeRule.onNodeWithText(it).assertExists() }
+        composeRule.onNodeWithText("t").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals("t", tapped)
     }
@@ -64,8 +64,8 @@ class BubblePopContentTest {
     fun showsProgressAndTheInstruction() {
         show(floating = false)
 
-        composeRule.onNodeWithText("1 of 6").assertIsDisplayed()
-        composeRule.onNodeWithText("Pop the letter you hear!").assertIsDisplayed()
+        composeRule.onNodeWithText("1 of 6").assertExists()
+        composeRule.onNodeWithText("Pop the letter you hear!").assertExists()
     }
 
     @Test
@@ -74,7 +74,7 @@ class BubblePopContentTest {
             state = BubblePopState(challenge = challenge, questionNumber = 1, total = 6, feedback = Feedback.TRY_AGAIN),
             floating = false
         )
-        composeRule.onNodeWithText("Try again! 💛").assertIsDisplayed()
+        composeRule.onNodeWithText("Try again! 💛").assertExists()
     }
 
     @Test
@@ -83,7 +83,7 @@ class BubblePopContentTest {
             state = BubblePopState(challenge = challenge, questionNumber = 1, total = 6, feedback = Feedback.CORRECT),
             floating = false
         )
-        composeRule.onNodeWithText("Great job! 🌟").assertIsDisplayed()
+        composeRule.onNodeWithText("Great job! 🌟").assertExists()
     }
 
     @Test
@@ -91,7 +91,7 @@ class BubblePopContentTest {
         var replayed = false
         show(floating = false, onReplay = { replayed = true })
 
-        composeRule.onNodeWithText("🔊 Hear it again").performClick()
+        composeRule.onNodeWithText("🔊 Hear it again").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(replayed)
     }

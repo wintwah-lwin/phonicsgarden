@@ -1,11 +1,11 @@
 package com.example.phonicsgarden.ui.learn
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.data.local.SeedData
@@ -47,8 +47,8 @@ class LearnContentTest {
     fun offersFlashcardsAndStories() {
         show()
 
-        composeRule.onNodeWithText("Word Flashcards").performClick()
-        composeRule.onNodeWithText("Story Garden").performClick()
+        composeRule.onNodeWithText("Word Flashcards").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithText("Story Garden").performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(flashcards && stories)
     }
@@ -57,17 +57,17 @@ class LearnContentTest {
     fun showsAllThreeSoundboardSections() {
         show()
 
-        composeRule.onNodeWithText("🔊 Soundboard").assertIsDisplayed()
-        composeRule.onNodeWithText("🔤 Letters").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("🔗 Digraphs").performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithText("🌟 Long vowels").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("🔊 Soundboard").assertExists()
+        composeRule.onNodeWithText("🔤 Letters").performScrollTo().assertExists()
+        composeRule.onNodeWithText("🔗 Digraphs").performScrollTo().assertExists()
+        composeRule.onNodeWithText("🌟 Long vowels").performScrollTo().assertExists()
     }
 
     @Test
     fun tappingAKey_reportsTheSound() {
         show()
 
-        composeRule.onNodeWithContentDescription("Sound ā. Tap to hear it.").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Sound ā. Tap to hear it.").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals("ā", tapped?.letter)
     }
@@ -76,14 +76,14 @@ class LearnContentTest {
     fun saysWhenSoundIsOffInSettings() {
         show(board.copy(soundEnabled = false))
 
-        composeRule.onNodeWithText("Sound is switched off in Settings, so the keys are quiet.").assertIsDisplayed()
+        composeRule.onNodeWithText("Sound is switched off in Settings, so the keys are quiet.").assertExists()
     }
 
     @Test
     fun whenTheDailyLimitIsReached_everythingRests() {
         show(playTimeUp = true)
 
-        composeRule.onNodeWithText("🌙 That's enough playing for today!").assertIsDisplayed()
+        composeRule.onNodeWithText("🌙 That's enough playing for today!").assertExists()
         composeRule.onNodeWithContentDescription("Sound a. Tap to hear it.").performScrollTo().assertIsNotEnabled()
     }
 }

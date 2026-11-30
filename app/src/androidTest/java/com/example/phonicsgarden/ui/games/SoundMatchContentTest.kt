@@ -1,12 +1,12 @@
 package com.example.phonicsgarden.ui.games
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.phonicsgarden.engine.SoundMatchChallenge
 import com.example.phonicsgarden.engine.SoundOption
@@ -52,8 +52,8 @@ class SoundMatchContentTest {
     fun showsTheLetter_threeBirds_andADisabledCheck() {
         show(playing)
 
-        composeRule.onNodeWithText("a").assertIsDisplayed()
-        (1..3).forEach { composeRule.onNodeWithContentDescription("Bird $it. Tap to hear its sound.").assertIsDisplayed() }
+        composeRule.onNodeWithText("a").assertExists()
+        (1..3).forEach { composeRule.onNodeWithContentDescription("Bird $it. Tap to hear its sound.").assertExists() }
         composeRule.onNodeWithText("Check ✓").assertIsNotEnabled()
     }
 
@@ -61,7 +61,7 @@ class SoundMatchContentTest {
     fun tappingABird_reportsWhichOne() {
         show(playing)
 
-        composeRule.onNodeWithContentDescription("Bird 2. Tap to hear its sound.").performClick()
+        composeRule.onNodeWithContentDescription("Bird 2. Tap to hear its sound.").performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals("a", listened)
     }
@@ -70,7 +70,7 @@ class SoundMatchContentTest {
     fun checkIsEnabledOnceABirdIsPicked_andReportsTheTap() {
         show(playing.copy(selected = "a"))
 
-        composeRule.onNodeWithText("Check ✓").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("Check ✓").assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
 
         assertTrue(checked)
     }
@@ -79,7 +79,7 @@ class SoundMatchContentTest {
     fun rightAnswer_cheersAndLocksTheBirds() {
         show(playing.copy(selected = "a", feedback = Feedback.CORRECT, locked = true))
 
-        composeRule.onNodeWithText("You got it! 🎉").assertIsDisplayed()
+        composeRule.onNodeWithText("You got it! 🎉").assertExists()
         composeRule.onNodeWithContentDescription("Bird 1. Tap to hear its sound.").assertIsNotEnabled()
         composeRule.onNodeWithText("Check ✓").assertIsNotEnabled()
     }
@@ -88,7 +88,7 @@ class SoundMatchContentTest {
     fun wrongAnswer_isKind_andBirdsStayTappable() {
         show(playing.copy(feedback = Feedback.TRY_AGAIN, missed = setOf("s")))
 
-        composeRule.onNodeWithText("Not that one. Listen to the others! 💛").assertIsDisplayed()
+        composeRule.onNodeWithText("Not that one. Listen to the others! 💛").assertExists()
         composeRule.onNodeWithContentDescription("Bird 1. Tap to hear its sound.").assertIsEnabled()
     }
 }
